@@ -40,6 +40,9 @@
 | 2026-12-04 | Questionários definidos como **fonte primária**; dados oficiais (IBGE/PIB/CNPJ/RAIS/atores) como secundários | Alinhamento do dono com a direção | Dono + Produto |
 | 2026-12-04 | Nova aba "Diagnóstico preliminar" cruza primário × secundário, com matriz, status da coleta e 6 indicadores (sem valor até haver respostas válidas) | Pedido do dono; não inventar dado primário | Produto |
 | 2026-12-04 | Regras do cruzamento: n por município, NS/NA separados, divergência é achado, sem causalidade | Rigor metodológico do estudo | Produto |
+| 2026-12-04 | Aba "Diagnóstico preliminar" reposicionada como última aba | Pedido do dono | Produto |
+| 2026-12-04 | Dados primários serão consolidados externamente em R/SPSS pelo professor; o site publica o agregado, não calcula das respostas brutas | Definição do dono/direção | Dono + Produto |
+| 2026-12-04 | Cruzamentos do diagnóstico ficam em aberto (matriz é referência, ajustável) | Pedido do dono | Produto |
 
 ## Stack
 - **Backend:** _a definir (sugestão do Agente 4: Python + FastAPI)_

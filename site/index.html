@@ -490,7 +490,6 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp
 
 const ABAS = [
   { id:"visao",       rotulo:"Visão geral" },
-  { id:"diagnostico", rotulo:"Diagnóstico preliminar" },
   { id:"populacao",   rotulo:"População" },
   { id:"pib",         rotulo:"PIB" },
   { id:"empresas",    rotulo:"Empresas" },
@@ -499,7 +498,8 @@ const ABAS = [
   { id:"ecossistema", rotulo:"Ecossistema" },
   { id:"potencial",   rotulo:"Potencial" },
   { id:"desafios",    rotulo:"Desafios" },
-  { id:"fontes",      rotulo:"Fontes" }
+  { id:"fontes",      rotulo:"Fontes" },
+  { id:"diagnostico", rotulo:"Diagnóstico preliminar" }
 ];
 
 const estado = { regiao:"microrregiao", aba:"visao" };
@@ -658,17 +658,16 @@ RENDER.diagnostico = (reg) => {
   <div id="diagnostico-preliminar">
   <div class="card">
     <h2>Diagnóstico preliminar — dados primários × dados secundários</h2>
-    <p>Esta aba cruza as respostas dos <strong>questionários</strong> (dados primários) com as bases oficiais já exibidas no site — IBGE, PIB, CNPJ, RAIS e a lista documental de atores (dados secundários).</p>
+    <p>Esta aba cruza os <strong>dados primários dos questionários</strong> com as bases oficiais já exibidas no site — IBGE, PIB, CNPJ, RAIS e a lista documental de atores (dados secundários).</p>
     <div class="aviso-geral">
-      <strong>Status da coleta primária:</strong> não iniciada.
-      ${total === 0 ? "Nenhuma resposta válida registrada até o momento." : `${total} resposta(s) registrada(s).`}
-      Os indicadores abaixo serão preenchidos automaticamente após a coleta e a validação.
+      <strong>Status:</strong> aguardando a consolidação estatística.
+      A análise das respostas é feita externamente em <strong>R e SPSS</strong>; o site recebe o resultado agregado, com <em>n</em> e data de referência, e não calcula indicadores a partir das respostas brutas.
     </div>
     <p class="fonte">Instrumentos: A Institucional · B Empreendedores · C Participantes do Gênesis · D Entrevistas. <a href="../questionario/index.html">Abrir questionários</a></p>
   </div>
 
   <div class="grid k4" style="margin-top:1rem">
-    ${kpi("Respostas válidas", String(total), "Instrumentos A–D")}
+    ${kpi("Base primária recebida", total === 0 ? "—" : String(total), "Consolidação em R/SPSS")}
     ${kpi("Municípios com coleta", `${municipiosComColeta} de 6`, "Meta B: 10 por município", true)}
     ${kpi("Entrevistas realizadas", "0", "Meta D: 4 a 6 por município")}
     ${kpi("Cruzamentos com dados", "0 de 6", "Ver matriz abaixo")}
@@ -744,6 +743,7 @@ RENDER.diagnostico = (reg) => {
       <li><strong>Divergência é achado, não erro:</strong> se a percepção local contradiz o dado secundário, o cruzamento indica o que validar em campo.</li>
       <li><strong>Sem inferência causal:</strong> o cruzamento mostra associação e lacuna, não atribui efeito do Gênesis.</li>
       <li><strong>Agregação e consentimento:</strong> dados primários só entram agregados, com consentimento e sem identificação individual.</li>
+      <li><strong>Consolidação externa:</strong> a análise estatística é feita em R/SPSS; o site publica apenas o resultado agregado, com <em>n</em> e data.</li>
       <li><strong>Rastreabilidade:</strong> cada indicador guarda pergunta, base secundária, data de referência e versão do instrumento.</li>
     </ul>
   </div>

@@ -787,3 +787,22 @@ Permitir que o dono avalie **aparência, organização e utilidade** antes de ev
 | Sem dados | **Dado** que não há respostas válidas, **quando** a aba abre, **então** mostra "aguardando coleta" e nenhum número inventado |
 | Com dados | **Dado** respostas validadas, **quando** a coleta é consolidada, **então** cada indicador mostra valor, n e fonte primária |
 | Fidelidade | **Dado** um cruzamento, **quando** exibido, **então** pergunta e base secundária estão explícitas |
+
+---
+
+# Rodada 5 — Ajustes do diagnóstico (2026-12-04)
+
+Respostas do dono:
+
+1. **Posição da aba:** "Diagnóstico preliminar" passa a ser a **última aba**, depois de Fontes.
+2. **Cruzamentos:** ficam **em aberto** — a matriz é referência e pode ser ajustada conforme a análise.
+3. **Origem do dado primário:** a análise estatística será feita **externamente em R e SPSS** pelo professor e devolvida consolidada. O site publica o **resultado agregado** (com n e data), não calcula a partir das respostas brutas.
+4. **Visão geral:** permanece; não é substituída pelo diagnóstico.
+5. **Indicadores:** os seis atuais estão aprovados por agora.
+
+## Impacto
+
+- Aba reposicionada para o fim.
+- Texto da aba e regra de leitura passam a declarar a consolidação externa (R/SPSS).
+- KPI principal vira "Base primária recebida", com `—` até o professor entregar o consolidado.
+- Nenhuma mudança no questionário nem nos dados secundários.
