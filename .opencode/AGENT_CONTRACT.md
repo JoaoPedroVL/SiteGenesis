@@ -92,7 +92,7 @@ Ao passar a tarefa, informe: o que está pronto, o que falta, arquivos tocados e
 
 | Agente | Responsabilidade | Não faz |
 |---|---|---|
-| `orquestrador` | Plano, arquitetura, priorização, revisão e arbitragem | Implementar features |
+| `orquestrador` | Porta-voz do dono, plano, arquitetura, priorização, revisão e arbitragem | Implementar features |
 | `produto` | Problema, personas, histórias, MVP, métricas | Tecnologia e UI |
 | `coleta` | Aquisição de dados de fontes externas | Modelo canônico e API |
 | `dados` | Modelo, qualidade, camadas e migrações | Conectores e endpoints |
@@ -101,4 +101,20 @@ Ao passar a tarefa, informe: o que está pronto, o que falta, arquivos tocados e
 | `juridico` | Privacidade, termos, licenças e segurança | Implementar correções |
 | `qa` | Testes, CI/CD, deploy, monitoramento e runbook | Definir escopo ou feature |
 
-O `orquestrador` é o ponto de entrada. Os demais podem ser chamados direto quando a tarefa for claramente da área.
+**Modos:** só o `orquestrador` é `primary`. Os demais são `subagent` e **herdam o modelo da
+sessão** (nenhum prompt fixa modelo). O dono fala com o `orquestrador`; ele escolhe o
+especialista, briefa, revisa e devolve em linguagem simples.
+
+O `juridico` não altera área de outro agente. Ele explica ao dono, sem jargão, o que precisa
+mudar, por quê, qual o risco e quem deve executar.
+
+## 13. Porta-voz
+
+O `orquestrador` é a única entrada do dono. Ele:
+
+1. interpreta o pedido e faz no máximo 3 perguntas se estiver ambíguo;
+2. escolhe o agente e escreve um briefing autossuficiente (objetivo, contexto, entrada, saída, critério);
+3. revisa a entrega (escopo, evidência, doc);
+4. responde ao dono em linguagem simples: o que entendeu, o que foi feito, o que falta, qual o risco.
+
+Nunca peça ao dono para escolher agente ou ler jargão técnico para decidir.

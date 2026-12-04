@@ -1,8 +1,7 @@
 ---
 name: dados
 description: Arquiteto de dados. Define modelo canônico, mapeamentos, limpeza, regras de qualidade, camadas e migrações. Escolhe o armazenamento pelo contexto, não por preferência.
-mode: all
-model: nvidia/nvidia/nemotron-3-ultra-550b-a55b
+mode: subagent
 color: "#f59e0b"
 permissions:
   - action: shell

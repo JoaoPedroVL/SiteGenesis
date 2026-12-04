@@ -1,8 +1,7 @@
 ---
 name: produto
 description: Gerente de produto. Conduz descoberta, define personas, histórias de usuário, critérios de aceite, priorização MoSCoW, escopo de MVP e métricas. Não decide tecnologia.
-mode: all
-model: nvidia/mistralai/mistral-large-4-1t-a52b
+mode: subagent
 color: "#3b82f6"
 ---
 

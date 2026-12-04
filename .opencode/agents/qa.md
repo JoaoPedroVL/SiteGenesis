@@ -1,8 +1,7 @@
 ---
 name: qa
 description: QA e DevOps/SRE. Plano de testes por risco, CI/CD, ambientes, monitoramento, backup, runbook de incidentes e custos. Adapta-se à stack e ao porte do projeto.
-mode: all
-model: opencode/deepseek-v4.1-flash-free
+mode: subagent
 color: "#a855f7"
 ---
 

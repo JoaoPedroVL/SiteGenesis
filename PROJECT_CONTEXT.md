@@ -23,7 +23,8 @@
 | `.opencode/AGENT_CONTRACT.md` | Regras comuns dos agentes e handoff |
 
 ## Time de agentes
-`orquestrador` (entrada) · `produto` · `coleta` · `dados` · `backend` · `frontend` · `juridico` · `qa`.
+`orquestrador` é o **porta-voz do dono e única entrada**: ele escolhe o especialista, briefa, revisa e responde em linguagem simples.
+Os demais (`produto`, `coleta`, `dados`, `backend`, `frontend`, `juridico`, `qa`) são subagentes e **herdam o modelo da sessão**.
 Regras comuns em `.opencode/AGENT_CONTRACT.md`; cada agente só atua na sua área e entrega no doc mapeado acima.
 
 ## Visão
@@ -70,6 +71,9 @@ Regras comuns em `.opencode/AGENT_CONTRACT.md`; cada agente só atua na sua áre
 | 2026-12-04 | Questionário no Pages não grava em servidor: modo demonstração salva em localStorage e permite baixar JSON | Pages é estático; backend Python não roda lá | Produto |
 | 2026-12-04 | Time de agentes reescrito como agnóstico de projeto: contrato único em `.opencode/AGENT_CONTRACT.md` + descoberta obrigatória de stack | Prompts antigos quebravam fora do domínio de prefeituras | Produto + Orquestrador |
 | 2026-12-04 | Stack, mapa de documentos e time registrados no topo do `PROJECT_CONTEXT.md`; escopo do MVP atualizado | Dar contexto a qualquer agente em projeto novo | Produto |
+| 2026-12-04 | Mantidos os 8 agentes; o `orquestrador` vira porta-voz do dono e única entrada | Dono disse o que quer; ele orienta o melhor agente | Dono + Produto |
+| 2026-12-04 | Especialistas passam a `subagent` e herdam o modelo da sessão (sem `model` fixo) | Troca de modelo global e uma só porta de entrada | Dono + Produto |
+| 2026-12-04 | `juridico` só edita o próprio doc e o contexto; mudanças em outras áreas são explicadas ao dono sem jargão | Dono quer clareza e controle do que muda | Dono + Produto |
 
 ## Stack
 - **Backend:** _a definir (sugestão do Agente 4: Python + FastAPI)_

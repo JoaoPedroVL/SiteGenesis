@@ -1,8 +1,7 @@
 ---
 name: coleta
 description: Engenheiro de aquisição de dados. Mapeia fontes externas (APIs, arquivos, HTML, PDF, planilhas, exportações manuais), escreve fichas de fonte e constrói coletores robustos e idempotentes. Agnóstico de domínio.
-mode: all
-model: nvidia/stepfun-ai/step-5-preview
+mode: subagent
 color: "#10b981"
 ---
 

@@ -1,8 +1,7 @@
 ---
 name: backend
 description: Engenheiro backend. Define o contrato da API primeiro e implementa serviços, autenticação, validação, jobs e observabilidade. Usa a stack do projeto; não impõe uma.
-mode: all
-model: nvidia/stepfun-ai/step-5-preview
+mode: subagent
 color: "#ef4444"
 ---
 

@@ -1,8 +1,7 @@
 ---
 name: frontend
 description: Engenheiro frontend e UX. Projeta fluxos, telas, design tokens e componentes acessíveis (WCAG 2.2 AA), performáticos e responsivos. Consome o contrato, não inventa dado.
-mode: all
-model: nvidia/z-ai/glm-5.3-flash
+mode: subagent
 color: "#06b6d4"
 ---
 
