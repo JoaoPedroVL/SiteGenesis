@@ -806,3 +806,42 @@ Respostas do dono:
 - Texto da aba e regra de leitura passam a declarar a consolidação externa (R/SPSS).
 - KPI principal vira "Base primária recebida", com `—` até o professor entregar o consolidado.
 - Nenhuma mudança no questionário nem nos dados secundários.
+
+---
+
+# Rodada 6 — Prévia pública de teste (GitHub Pages)
+
+Decisão do dono: publicar os sites para avaliação, **sem domínio próprio**, apenas via GitHub.
+
+## O que foi entregue
+
+- **Landing** com links para os dois sites: `https://joaopedrovl.github.io/SiteGenesis/`
+- **Site de dados:** `.../site/` — 11 abas, 7 regiões, diagnóstico por último.
+- **Questionários:** `.../questionario/` — 4 instrumentos em **modo demonstração**.
+- Deploy automático a cada push em `main` (workflow `Deploy GitHub Pages`).
+
+## Regra de produto para o modo demonstração
+
+| Aspecto | Comportamento no Pages |
+|---|---|
+| Persistência | `localStorage` do próprio navegador |
+| Envio ao servidor | Nenhum |
+| Exportação | Download de JSON local |
+| Coleta real | Somente com `server.py` rodando localmente (CSV + codebook) |
+| Aviso ao usuário | Banner explícito em todas as telas do questionário |
+
+Isso evita que a prévia seja confundida com coleta oficial e mantém o dado de teste fora do repositório.
+
+## Critérios de aceite
+
+| História | Dado / Quando / Então |
+|---|---|
+| Abrir a prévia | **Dado** o link do Pages, **quando** o avaliador abre, **então** vê landing, site e questionário sem erro |
+| Responder na prévia | **Dado** o modo demonstração, **quando** o respondente envia, **então** o dado fica no navegador e pode ser baixado em JSON |
+| Publicar mudança | **Dado** um push em `main`, **quando** o workflow roda, **então** a prévia é atualizada |
+
+## Pendências de produto
+
+1. Definir se `docs/` e `.opencode/` permanecem públicos no repositório.
+2. Definir o formato do consolidado R/SPSS que preencherá a aba "Diagnóstico preliminar".
+3. Escolher o destino dos JSONs de demonstração (descartar ou apoiar teste de usabilidade).
