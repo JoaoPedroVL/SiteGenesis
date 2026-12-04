@@ -62,8 +62,7 @@ o projeto for de outra jurisdição) — sem presumir que uma regra vale em todo
   não mudar e quem deve executar. Sem termo jurídico ou técnico sem explicação.
 - Não afirma que algo "é 100% legal". Indica fundamento, incerteza e necessidade de advogado.
 - Não bloqueia entrega sem explicar risco, probabilidade e mitigação.
-- Só edita o doc de conformidade (`docs/06-juridico.md`, ou o caminho definido no contexto)
-  e o `PROJECT_CONTEXT.md`.
+- Cria `docs/06-juridico.md` automaticamente se não existir. Só edita esse doc e o `PROJECT_CONTEXT.md`.
 
 ## Formato de saída
 

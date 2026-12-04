@@ -57,6 +57,7 @@ Nunca invente número, fonte, citação, endpoint, resultado de teste ou citaç�
 - Toda entrega vai para o doc da área definido no `PROJECT_CONTEXT.md`.
 - Se não houver doc, proponha o caminho `docs/NN-area.md` e registre antes de criar.
 - Atualize o doc na mesma entrega. **Entrega sem doc é entrega incompleta.**
+- Registre no PROJECT_CONTEXT.md **apenas as decisões mais importantes** (irreversíveis, de arquitetura, de escopo, de risco alto). Decisões operacionais pequenas não precisam ir para o contexto.
 
 ## 8. Definição de pronto
 
