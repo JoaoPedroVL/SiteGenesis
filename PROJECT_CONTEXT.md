@@ -4,6 +4,28 @@
 > Toda resposta de agente termina com "DECISÕES PARA O CONTEXTO" — cole aqui.
 > Última atualização: 2026-12-04
 
+## Stack e convenções (todo agente confirma antes de agir)
+- **Tipo:** site estático (HTML/CSS/JS em arquivo único) + app de questionário com servidor local em Python stdlib.
+- **Hospedagem:** GitHub Pages, deploy por `.github/workflows/pages.yml`; build em `scripts/build-pages.sh`.
+- **Persistência:** não há banco. Dados secundários ficam embutidos no HTML; dados primários são consolidados externamente (R/SPSS) e publicados como agregado.
+- **Idioma:** pt-BR. **Acessibilidade:** WCAG 2.2 AA. **Sem dependências de front-end** (JS puro).
+- **Regra:** não introduzir framework, banco ou serviço sem ADR e justificativa de manutenção por uma pessoa.
+
+## Mapa de documentos
+| Doc | Conteúdo |
+|---|---|
+| `PROJECT_CONTEXT.md` | Fonte de verdade: visão, stack, decisões e pendências |
+| `docs/00-arquitetura.md` | Arquitetura e ADRs |
+| `docs/01-produto.md` | Produto, backlog, rodadas de feedback e MVP |
+| `docs/relatorio-2.md` | Fonte dos dados secundários publicados no site |
+| `docs/atualizacao-semestral.md` | Ciclo de atualização dos dados |
+| `questionario/schema.json` | Instrumentos e perguntas da coleta primária |
+| `.opencode/AGENT_CONTRACT.md` | Regras comuns dos agentes e handoff |
+
+## Time de agentes
+`orquestrador` (entrada) · `produto` · `coleta` · `dados` · `backend` · `frontend` · `juridico` · `qa`.
+Regras comuns em `.opencode/AGENT_CONTRACT.md`; cada agente só atua na sua área e entrega no doc mapeado acima.
+
 ## Visão
 - **Objetivo do site:** plataforma de dados do Ecossistema Rio Doce (Genesis 2026) — consolidar e expor dados que hoje ficam "flutuantes"/dispersos entre prefeituras e fontes de fomento [VERIFICADO — Relatório 2]
 - **Público-alvo:** prefeituras, ONGs de fomento e demais interessados (cidadãos, jornalistas, pesquisadores) [VERIFICADO — resposta do dono, rodada 1]
@@ -13,8 +35,8 @@
 - **Modelo:** 100% gratuito, sem contas/áreas pagas [VERIFICADO — resposta do dono, rodada 1]
 
 ## Escopo
-- **MVP (o que entra na v1):** _a definir — regra de ouro: 1 prefeitura + 1 tipo de dado no ciclo completo_
-- **Fora do escopo (por enquanto):** _a definir_
+- **MVP (o que entra na v1):** site público com os 6 municípios, abas por tema (população, PIB, empresas, emprego, comparativo, ecossistema, potencial, desafios, fontes) e diagnóstico preliminar aguardando a consolidação primária; questionários A–D para coleta.
+- **Fora do escopo (por enquanto):** cadastro/login, backend de produção, cálculo estatístico no site, domínio próprio, API pública.
 
 ## Fontes de dados
 | Prefeitura | URL/Portal | Formato (API/CSV/HTML/PDF) | Frequência | Status |
@@ -46,6 +68,8 @@
 | 2026-12-04 | GitHub Pages habilitado (build_type=workflow) e deploy automático via `.github/workflows/pages.yml` | Prévia de teste sem domínio | Produto |
 | 2026-12-04 | Prévia: joaopedrovl.github.io/SiteGenesis/ (landing), /site/ (dados) e /questionario/ (modo demonstração) | Validar com os membros | Produto |
 | 2026-12-04 | Questionário no Pages não grava em servidor: modo demonstração salva em localStorage e permite baixar JSON | Pages é estático; backend Python não roda lá | Produto |
+| 2026-12-04 | Time de agentes reescrito como agnóstico de projeto: contrato único em `.opencode/AGENT_CONTRACT.md` + descoberta obrigatória de stack | Prompts antigos quebravam fora do domínio de prefeituras | Produto + Orquestrador |
+| 2026-12-04 | Stack, mapa de documentos e time registrados no topo do `PROJECT_CONTEXT.md`; escopo do MVP atualizado | Dar contexto a qualquer agente em projeto novo | Produto |
 
 ## Stack
 - **Backend:** _a definir (sugestão do Agente 4: Python + FastAPI)_
