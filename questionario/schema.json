@@ -1,0 +1,238 @@
+{
+  "title": "Questionários — Ecossistema Rio Doce Genesis 2026",
+  "descricao": "Instrumentos de coleta do Projeto Gênesis 2026 (Entrega 1). Respostas em CSV com codebook para SPSS/R.",
+  "consentimento": "Estamos realizando um estudo aplicado sobre empreendedorismo e inovação nos seis municípios da Microrregião Rio Doce, vinculado à Entrega 1 do Projeto Gênesis 2026. As respostas serão utilizadas para caracterizar iniciativas, necessidades e conexões do ecossistema. Não solicitaremos dados pessoais sensíveis. Resultados serão apresentados de forma agregada; citações identificadas só serão usadas com autorização. Você aceita participar?",
+  "opcoes_consentimento": ["Sim, autorizo o uso das respostas para o estudo", "Não — encerrar e registrar recusa sem coletar respostas"],
+  "escalas": {
+    "scale5": ["Discordo totalmente", "Discordo", "Neutro (ou indiferente)", "Concordo", "Concordo totalmente"],
+    "scale5ns": ["Discordo totalmente", "Discordo", "Neutro (ou indiferente)", "Concordo", "Concordo totalmente", "NS – Não sei avaliar"],
+    "scale7": ["Discordo totalmente", "Discordo", "Neutro (ou indiferente)", "Concordo", "Concordo totalmente", "NS – Não sei avaliar", "NA – Não se aplica"]
+  },
+  "instrumentos": [
+    {
+      "id": "A",
+      "nome": "Institucional",
+      "publico": "Prefeituras, Salas do Empreendedor, Ifes, Sebrae, fomento, associações e governança",
+      "tempo": "15 a 20 minutos",
+      "secoes": [
+        {
+          "titulo": "Identificação e Atuação",
+          "perguntas": [
+            { "id": "A01", "rotulo": "Qual município de referência da organização?", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Aracruz", "Ibiraçu", "João Neiva", "Linhares", "Rio Bananal", "Sooretama"] },
+            { "id": "A02", "rotulo": "A organização atende outros municípios?", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Sim", "Não"] },
+            { "id": "A02_quais", "rotulo": "Se sim, quais municípios?", "tipo": "text", "obrigatoria": false,
+              "mostrarSe": { "pergunta": "A02", "valores": [1] } },
+            { "id": "A03", "rotulo": "Nome da organização e sigla", "tipo": "text", "obrigatoria": true },
+            { "id": "A04", "rotulo": "Categoria principal", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Poder Público", "Ensino/pesquisa", "Apoio empresarial", "Empresa", "Startup", "Associação/cooperativa", "Fomento/crédito", "Sociedade civil", "Outro"] },
+            { "id": "A05", "rotulo": "Qual é sua função?", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Dirigente", "Responsável de programa", "Agente", "Pesquisador/docente", "Empreendedor", "Outro"] },
+            { "id": "A06", "rotulo": "A organização está ativa atualmente?", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Sim", "Não", "Em reestruturação"] },
+            { "id": "A06_ano", "rotulo": "Se não, último ano de atividade", "tipo": "number", "obrigatoria": false,
+              "mostrarSe": { "pergunta": "A06", "valores": [2] } },
+            { "id": "A07", "rotulo": "Quais serviços relacionados a empreendedorismo/inovação foram oferecidos nos últimos 12 meses? (seleção múltipla)", "tipo": "multi", "obrigatoria": true,
+              "opcoes": ["Formalização", "Orientação gerencial", "Capacitação", "Crédito", "Incubação", "Mentoria", "Pesquisa/aplicação tecnológica", "Conexão com mercado", "Prototipagem/laboratório", "Apoio a startup", "Compras públicas", "Outro", "Nenhum"] },
+            { "id": "A08", "rotulo": "Quantas ações/programas distintos foram executados nos últimos 3 anos? (não contar encontros isolados)", "tipo": "group", "obrigatoria": true,
+              "campos": [
+                { "chave": "2024", "rotulo": "2024", "tipo": "number" },
+                { "chave": "2025", "rotulo": "2025", "tipo": "number" },
+                { "chave": "2026", "rotulo": "2026", "tipo": "number" }
+              ] },
+            { "id": "A09", "rotulo": "Quantas pessoas únicas e quantos negócios únicos foram atendidos?", "tipo": "group", "obrigatoria": true,
+              "campos": [
+                { "chave": "pessoas", "rotulo": "Nº de pessoas", "tipo": "number" },
+                { "chave": "negocios", "rotulo": "Nº de negócios", "tipo": "number" },
+                { "chave": "nao_disponivel", "rotulo": "Não disponível", "tipo": "single", "opcoes": ["Sim", "Não"] }
+              ] },
+            { "id": "A10", "rotulo": "Quais grupos ou públicos foram priorizados? (seleção múltipla)", "tipo": "multi", "obrigatoria": true,
+              "opcoes": ["MEI", "Micro/pequena empresa", "Startup", "Produtor rural", "Estudante/jovem", "Mulher empreendedora", "População rural", "Grupo vulnerável", "Empresa média/grande", "Outro"] },
+            { "id": "A11", "rotulo": "Que recursos foram mobilizados? (não informar valores sigilosos)", "tipo": "table", "obrigatoria": false,
+              "colunas": [
+                { "chave": "aprovado", "rotulo": "Valor aprovado (R$)", "tipo": "number" },
+                { "chave": "executado", "rotulo": "Valor executado (R$)", "tipo": "number" }
+              ],
+              "linhas": [
+                { "chave": "equipe", "rotulo": "Equipe" },
+                { "chave": "orcamento_proprio", "rotulo": "Orçamento próprio" },
+                { "chave": "edital", "rotulo": "Edital/subvenção" },
+                { "chave": "credito", "rotulo": "Crédito" },
+                { "chave": "laboratorios", "rotulo": "Laboratórios" },
+                { "chave": "mentoria", "rotulo": "Mentoria" },
+                { "chave": "parceria", "rotulo": "Parceria" },
+                { "chave": "espaco", "rotulo": "Espaço" },
+                { "chave": "outro", "rotulo": "Outro" }
+              ] },
+            { "id": "A12", "rotulo": "Quais indicadores/KPIs a organização monitora? (seleção múltipla)", "tipo": "multi", "obrigatoria": true,
+              "opcoes": ["Atendimentos/usuários únicos", "Empresas apoiadas", "Propostas", "Formalizações", "Crédito", "Protótipos/testes", "Vendas/clientes", "Parcerias", "Empregos", "Outro", "Nenhum"] },
+            { "id": "A13", "rotulo": "Com quais organizações da microrregião realizou ação conjunta ou encaminhamento nos últimos 12 meses?", "tipo": "table", "obrigatoria": false,
+              "colunas": [
+                { "chave": "nome", "rotulo": "Nome do parceiro", "tipo": "text" },
+                { "chave": "tipo", "rotulo": "Tipo de relação", "tipo": "text" },
+                { "chave": "municipio", "rotulo": "Município envolvido", "tipo": "text" }
+              ],
+              "linhas": [
+                { "chave": "p1", "rotulo": "Parceiro 1" },
+                { "chave": "p2", "rotulo": "Parceiro 2" },
+                { "chave": "p3", "rotulo": "Parceiro 3" },
+                { "chave": "p4", "rotulo": "Parceiro 4" },
+                { "chave": "p5", "rotulo": "Parceiro 5" },
+                { "chave": "p6", "rotulo": "Parceiro 6" }
+              ] },
+            { "id": "A14", "rotulo": "Há ação, programa ou ambiente anunciado, mas ainda não operacionalizado?", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Sim", "Não"] },
+            { "id": "A14_quantos", "rotulo": "Se sim, quantos em cada situação", "tipo": "table", "obrigatoria": false,
+              "mostrarSe": { "pergunta": "A14", "valores": [1] },
+              "colunas": [{ "chave": "quantos", "rotulo": "Quantos", "tipo": "number" }],
+              "linhas": [
+                { "chave": "anunciado", "rotulo": "Anunciado" },
+                { "chave": "aprovado", "rotulo": "Aprovado" },
+                { "chave": "implantando", "rotulo": "Implantando" },
+                { "chave": "ativo", "rotulo": "Ativo" },
+                { "chave": "suspenso", "rotulo": "Suspenso ou encerrado" }
+              ] },
+            { "id": "A15", "rotulo": "Quais documentos ou registros podem comprovar as informações? (seleção múltipla)", "tipo": "multi", "obrigatoria": true,
+              "opcoes": ["Relatório", "Lista de presença", "Sistema", "Edital", "Ata", "Convênio", "Página oficial", "Planilha", "Outros"] },
+            { "id": "A16", "rotulo": "Autoriza contato para validação posterior?", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Sim", "Não"] },
+            { "id": "A16_contato", "rotulo": "Se sim, e-mail e telefone para validação", "tipo": "group", "obrigatoria": false,
+              "mostrarSe": { "pergunta": "A16", "valores": [1] },
+              "campos": [
+                { "chave": "email", "rotulo": "E-mail", "tipo": "text" },
+                { "chave": "telefone", "rotulo": "Telefone", "tipo": "text" }
+              ] }
+          ]
+        },
+        {
+          "titulo": "Percepção sobre o ecossistema",
+          "perguntas": [
+            { "id": "A17", "rotulo": "Os empreendedores do município conseguem identificar onde buscar apoio.", "tipo": "scale7", "obrigatoria": true },
+            { "id": "A18", "rotulo": "Os serviços de apoio existentes respondem às necessidades de negócios em diferentes estágios.", "tipo": "scale7", "obrigatoria": true },
+            { "id": "A19", "rotulo": "As organizações encaminham empreendedores entre serviços de forma efetiva.", "tipo": "scale7", "obrigatoria": true },
+            { "id": "A20", "rotulo": "Há cooperação ativa entre instituições de ensino/pesquisa e empresas.", "tipo": "scale7", "obrigatoria": true },
+            { "id": "A21", "rotulo": "Os empreendedores locais têm acesso a capacitação, mentoria e orientação para validar soluções.", "tipo": "scale7", "obrigatoria": true },
+            { "id": "A22", "rotulo": "Os pequenos negócios dos municípios menores conseguem acessar as oportunidades oferecidas pelos polos regionais.", "tipo": "scale7", "obrigatoria": true },
+            { "id": "A23", "rotulo": "As ações de apoio incluem adequadamente mulheres, jovens, empreendedores rurais e grupos com barreiras de acesso.", "tipo": "scale7", "obrigatoria": true },
+            { "id": "A24", "rotulo": "Os atores usam dados e indicadores para ajustar seus programas.", "tipo": "scale7", "obrigatoria": true },
+            { "id": "A25", "rotulo": "Há oportunidades de testar soluções com empresas, governo ou usuários locais.", "tipo": "scale7", "obrigatoria": true },
+            { "id": "A26", "rotulo": "Existe coordenação suficiente para organizar ações de empreendedorismo e inovação em escala microrregional.", "tipo": "scale7", "obrigatoria": true },
+            { "id": "A27", "rotulo": "Qual é a principal lacuna que dificulta o empreendedorismo e a inovação no município?", "tipo": "textarea", "obrigatoria": true },
+            { "id": "A28", "rotulo": "Que iniciativa ou parceria deveria ser priorizada nos próximos 12 meses?", "tipo": "textarea", "obrigatoria": true },
+            { "id": "A29", "rotulo": "Que contribuição concreta sua organização pode oferecer ao Gênesis ou à agenda regional?", "tipo": "textarea", "obrigatoria": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "nome": "Empreendedores e empresas",
+      "publico": "MEIs, micro e pequenas empresas, produtores/empreendedores rurais, startups e negócios inovadores, com e sem apoio institucional",
+      "tempo": "8 a 10 minutos",
+      "secoes": [
+        {
+          "titulo": "Identificação e Atuação",
+          "perguntas": [
+            { "id": "B01", "rotulo": "Em qual município o negócio opera principalmente?", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Aracruz", "Ibiraçu", "João Neiva", "Linhares", "Rio Bananal", "Sooretama"] },
+            { "id": "B02", "rotulo": "Qual atividade/setor principal do negócio?", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Indústria", "Comércio", "Serviços", "Agricultura/pecuária", "Agroindústria", "Economia criativa", "Tecnologia", "Outro"] },
+            { "id": "B03", "rotulo": "Qual o estágio atual?", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Ideia", "Teste/validação", "Protótipo", "Operação inicial", "Negócio em crescimento", "Atividade consolidada"] },
+            { "id": "B04", "rotulo": "O negócio possui CNPJ?", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Sim", "Não", "Em formalização"] },
+            { "id": "B05", "rotulo": "Nos últimos 12 meses, recebeu algum apoio?", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Sim", "Não"] },
+            { "id": "B05_quais", "rotulo": "Se sim, qual ou quais apoios?", "tipo": "multi", "obrigatoria": false,
+              "mostrarSe": { "pergunta": "B05", "valores": [1] },
+              "opcoes": ["Sala do Empreendedor", "Sebrae", "Crédito", "Incubadora", "Universidade/Ifes", "Prefeitura", "Associação", "Consultoria", "Gênesis", "Outro"] },
+            { "id": "B06", "rotulo": "O que mudou após esse apoio? (seleção múltipla)", "tipo": "multi", "obrigatoria": false,
+              "mostrarSe": { "pergunta": "B05", "valores": [1] },
+              "opcoes": ["Conhecimento/gestão", "Formalização", "Produto/processo", "Protótipo", "Cliente/venda", "Crédito/investimento", "Parceria", "Ainda sem mudança", "Outro"] },
+            { "id": "B07", "rotulo": "Qual é hoje a maior dificuldade para desenvolver ou ampliar o negócio?", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Gestão", "Capital/crédito", "Mercado/clientes", "Tecnologia", "Mão de obra", "Infraestrutura/logística", "Informação", "Formalização/regulação", "Rede/parcerias", "Conectividade", "Outra"] },
+            { "id": "B08", "rotulo": "Que tipo de apoio seria mais útil nos próximos 12 meses? (seleção múltipla)", "tipo": "multi", "obrigatoria": true,
+              "opcoes": ["Capacitação", "Mentoria", "Crédito", "Teste de mercado", "Laboratório/prototipagem", "Tecnologia/digitalização", "Acesso a compradores", "Formalização", "Parceria com instituição", "Compras públicas", "Outro"] },
+            { "id": "B09", "rotulo": "Nos últimos 12 meses, o negócio lançou ou adotou produto, serviço, processo ou forma de comercialização nova para ele?", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Sim", "Não", "Em andamento"] },
+            { "id": "B09_qual", "rotulo": "Se sim, qual? (ex.: produto, processo)", "tipo": "text", "obrigatoria": false,
+              "mostrarSe": { "pergunta": "B09", "valores": [1] } },
+            { "id": "B10", "rotulo": "O negócio colaborou com universidade, Ifes, outra empresa, prefeitura ou entidade de apoio?", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Sim", "Não"] },
+            { "id": "B10_qual", "rotulo": "Se sim, qual colaboração e município", "tipo": "text", "obrigatoria": false,
+              "mostrarSe": { "pergunta": "B10", "valores": [1] } },
+            { "id": "B11", "rotulo": "Você sabe onde buscar apoio para empreender/inovar no seu município?", "tipo": "scale5ns", "obrigatoria": true },
+            { "id": "B12", "rotulo": "O apoio disponível é acessível em distância, horário e formato?", "tipo": "scale5ns", "obrigatoria": true },
+            { "id": "B13", "rotulo": "O que deveria ser feito primeiro para melhorar o ambiente de negócios/inovação local? (uma prioridade concreta)", "tipo": "textarea", "obrigatoria": true },
+            { "id": "B14", "rotulo": "Você participou ou se inscreveu no Gênesis 2026?", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Não conheço", "Conheço", "Não participei", "Inscrito", "Participou de formação", "Selecionado", "Desistiu"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "nome": "Participantes do Gênesis 2026",
+      "publico": "Todos os inscritos/participantes acessíveis por lista do programa",
+      "tempo": "8 a 10 minutos",
+      "secoes": [
+        {
+          "titulo": "Identificação",
+          "perguntas": [
+            { "id": "C01", "rotulo": "Código ou nome do projeto ou participante (sem CPF)", "tipo": "text", "obrigatoria": true },
+            { "id": "C02", "rotulo": "Em qual município a solução é desenvolvida ou testada?", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Aracruz", "Ibiraçu", "João Neiva", "Linhares", "Rio Bananal", "Sooretama"] },
+            { "id": "C03", "rotulo": "Qual era o estágio da proposta antes de iniciar o Gênesis?", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Ideia", "Validação", "Protótipo", "Piloto", "Formalizado", "Venda", "Outro"] },
+            { "id": "C04", "rotulo": "Quais atividades do Gênesis você acessou? (seleção múltipla)", "tipo": "multi", "obrigatoria": true,
+              "opcoes": ["Capacitação", "Mentoria", "Validação", "Pitch", "Apoio técnico", "Rede de contatos", "Subvenção", "Incubação", "Outra"] },
+            { "id": "C05", "rotulo": "Quais entregas foram concluídas até hoje? (seleção múltipla)", "tipo": "multi", "obrigatoria": true,
+              "opcoes": ["Problema validado", "Entrevistas com clientes", "Proposta de valor", "Protótipo", "Piloto", "Plano/modelo", "CNPJ", "Primeiro cliente", "Financiamento", "Nenhuma", "Outra"] },
+            { "id": "C06", "rotulo": "Qual é o estágio atual da solução?", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Ideia", "Validação", "Protótipo", "Piloto", "Formalizado", "Venda", "Outro"] },
+            { "id": "C07", "rotulo": "O Gênesis contribuiu para avançar a solução?", "tipo": "scale5ns", "obrigatoria": true },
+            { "id": "C08", "rotulo": "Quais atividades mais contribuíram? (escolha até 3)", "tipo": "multi", "obrigatoria": true, "max": 3,
+              "opcoes": ["Capacitação", "Mentorias", "Rede", "Apoio técnico", "Recursos", "Validação", "Outra"] },
+            { "id": "C09", "rotulo": "O que ainda falta para a solução chegar a clientes/usuários? (escolha até 3)", "tipo": "multi", "obrigatoria": true, "max": 3,
+              "opcoes": ["Tecnologia", "Capital", "Regulamentação", "Equipe", "Validação", "Canal de venda", "Parceria", "Propriedade intelectual", "Infraestrutura", "Outra"] },
+            { "id": "C10", "rotulo": "Que evidência verificável você pode compartilhar?", "tipo": "textarea", "obrigatoria": true },
+            { "id": "C11", "rotulo": "Você teve contato com atores de outros municípios por meio do Gênesis?", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Sim", "Não"] },
+            { "id": "C11_contato", "rotulo": "Se sim, qual município e qual ator", "tipo": "group", "obrigatoria": false,
+              "mostrarSe": { "pergunta": "C11", "valores": [1] },
+              "campos": [
+                { "chave": "municipio", "rotulo": "Município", "tipo": "text" },
+                { "chave": "ator", "rotulo": "Ator", "tipo": "text" }
+              ] },
+            { "id": "C12", "rotulo": "Que apoio deveria ocorrer na próxima etapa do programa? (uma ação concreta)", "tipo": "textarea", "obrigatoria": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "nome": "Entrevista com informantes-chave",
+      "publico": "Aplicar a 4–6 pessoas por município, priorizando diversidade de perfis",
+      "tempo": "25 a 35 minutos",
+      "secoes": [
+        {
+          "titulo": "Roteiro semiestruturado",
+          "perguntas": [
+            { "id": "D00", "rotulo": "Município da entrevista", "tipo": "single", "obrigatoria": true,
+              "opcoes": ["Aracruz", "Ibiraçu", "João Neiva", "Linhares", "Rio Bananal", "Sooretama"] },
+            { "id": "D01", "rotulo": "Como descreveria hoje o ambiente de empreendedorismo e inovação deste município? (peça exemplo concreto e diferença entre sede e comunidades/distritos)", "tipo": "textarea", "obrigatoria": true },
+            { "id": "D02", "rotulo": "Quais atores realmente prestam apoio, conhecimento, crédito ou acesso a mercado? Quem está ativo nos últimos 12 meses? Quem não aparece nos cadastros públicos?", "tipo": "textarea", "obrigatoria": true },
+            { "id": "D03", "rotulo": "Que serviços ou iniciativas funcionaram nos últimos 12 meses? (público, frequência, usuários únicos, resultados e documento comprobatório)", "tipo": "textarea", "obrigatoria": true },
+            { "id": "D04", "rotulo": "Como os empreendedores chegam a esses serviços e são encaminhados entre organizações? (peça um caso recente e onde o encaminhamento falhou)", "tipo": "textarea", "obrigatoria": true },
+            { "id": "D05", "rotulo": "Quais são os principais problemas de empresas e empreendedores locais? (diferencie micro/pequenas, rural, startups, mulheres/jovens e setores)", "tipo": "textarea", "obrigatoria": true },
+            { "id": "D06", "rotulo": "Que oportunidades setoriais poderiam gerar soluções inovadoras com mercado ou impacto social? Que cliente/usuário teria o problema? Existe empresa ou órgão disposto a testar?", "tipo": "textarea", "obrigatoria": true },
+            { "id": "D07", "rotulo": "Que mudanças ocorreram desde antes do lançamento do Gênesis e quais evidências existem? (separe registros de 2025/início de 2026, observações atuais e opinião retrospectiva)", "tipo": "textarea", "obrigatoria": true },
+            { "id": "D08", "rotulo": "Que contribuição específica o Gênesis já trouxe ou pode trazer? (capacitações, conexões, projetos, testes, recursos, negócios — perguntar por evidências)", "tipo": "textarea", "obrigatoria": true },
+            { "id": "D09", "rotulo": "Que ação de curto prazo seria viável nos próximos 90 dias? (quem lidera? quais parceiros? qual indicador simples mostra avanço?)", "tipo": "textarea", "obrigatoria": true }
+          ]
+        }
+      ]
+    }
+  ]
+}

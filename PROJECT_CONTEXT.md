@@ -1,0 +1,65 @@
+# PROJECT_CONTEXT
+
+> Memória compartilhada do time de agentes. **Se não está aqui, os outros agentes não sabem.**
+> Toda resposta de agente termina com "DECISÕES PARA O CONTEXTO" — cole aqui.
+> Última atualização: 2026-12-04
+
+## Visão
+- **Objetivo do site:** plataforma de dados do Ecossistema Rio Doce (Genesis 2026) — consolidar e expor dados que hoje ficam "flutuantes"/dispersos entre prefeituras e fontes de fomento [VERIFICADO — Relatório 2]
+- **Público-alvo:** prefeituras, ONGs de fomento e demais interessados (cidadãos, jornalistas, pesquisadores) [VERIFICADO — resposta do dono, rodada 1]
+- **Problema que resolve:** dados flutuantes (instáveis, dispersos, sem rastreabilidade) sobre o ecossistema [VERIFICADO — resposta do dono]
+- **Recorte territorial:** Microrregião de Planejamento Rio Doce/ES — 6 municípios (Aracruz, Ibiraçu, João Neiva, Linhares, Rio Bananal, Sooretama). **Não é a bacia hidrográfica do Rio Doce** [VERIFICADO — Relatório 2, seção 1]
+- **Diferencial:** acesso aberto + API fácil [VERIFICADO — resposta do dono, rodada 1]
+- **Modelo:** 100% gratuito, sem contas/áreas pagas [VERIFICADO — resposta do dono, rodada 1]
+
+## Escopo
+- **MVP (o que entra na v1):** _a definir — regra de ouro: 1 prefeitura + 1 tipo de dado no ciclo completo_
+- **Fora do escopo (por enquanto):** _a definir_
+
+## Fontes de dados
+| Prefeitura | URL/Portal | Formato (API/CSV/HTML/PDF) | Frequência | Status |
+|------------|------------|----------------------------|------------|--------|
+| _pendente_ | | | | |
+
+## Decisões técnicas (ADRs resumidos)
+| Data | Decisão | Motivo | Agente |
+|------|---------|--------|--------|
+| 2026-12-03 | Time de 8 agentes criado em `.opencode/agents/` | Padronizar o fluxo e a memória compartilhada | Orquestrador |
+| 2026-12-03 | Modelos gratuitos vivos validados por chamada real (ver `docs/modelos-testados.md`) | Evitar modelos mortos/instáveis | Orquestrador |
+| 2026-12-03 | Questionário web (HTML único, escala fixa 1–6, exporta CSV com BOM p/ SPSS/R) embutido em `docs/01-produto.md` → destino: `questionario/index.html` | Dono pediu formulário web exportável em CSV numérico 1–6 | Produto |
+| 2026-12-03 | Contrato do CSV do questionário: colunas `respondente, data_hora, Q01..Q16` (inteiros 1–6) | Compatibilidade com SPSS/R | Produto |
+| 2026-12-04 | App do questionário em `questionario/` (index.html + server.py Python stdlib) e validado pelo QA: 200/201/422 e CSV com BOM | Dono pediu front + back para exportar CSV | Produto + QA |
+| 2026-12-04 | Questionário refeito com base no instrumento real (4 instrumentos A/B/C/D, 64 perguntas de `docs/questionario-original.md`); app em `questionario/` com `schema.json` | Versão anterior era genérica e não seguia o Questionário Institucional | Produto |
+| 2026-12-04 | Escalas originais preservadas (Likert 5, Likert 7 com 6=NS/7=NA) + `codebook.csv` (376 variáveis); CSV wide com 221 colunas e dummies para múltipla escolha | Integridade para SPSS/R; não forçar 1–6 | Produto + QA |
+| 2026-12-04 | Protótipo do site criado em `site/index.html`: arquivo único, dados embutidos em JS, dropdown de 6 municípios + microrregião e 10 abas | Dono pediu primeiro site para avaliar aparência e conteúdo | Produto |
+| 2026-12-04 | Fonte única do protótipo: `docs/relatorio-2.md`; toda tela exibe fonte e ressalva metodológica | Não inventar número; o relatório é diagnóstico preliminar | Produto |
+| 2026-12-04 | Protótipo validado com Playwright/Chromium: 7 regiões × 10 abas, sem erro de console ou painel vazio; responsivo até 390 px | Garantir que a avaliação do dono não trave por bug de render | Produto + QA |
+| 2026-12-04 | Lista de atores restrita a organizações/programas citados nominalmente no Relatório 2; Rio Bananal exibe lacuna explícita | Feedback do dono: não listar o que não está no documento | Produto |
+| 2026-12-04 | Aba "Comparativo" com barras (população, PIB, CNPJ, RAIS), posição 1º–6º e destaque da região nas tabelas | Feedback do dono: mostrar dados comparativos | Produto |
+| 2026-12-04 | Ciclo de atualização semestral especificado em `docs/atualizacao-semestral.md` (bots + diff + aprovação humana + rollback) | Próxima fase após aprovação do conteúdo | Produto |
+
+## Stack
+- **Backend:** _a definir (sugestão do Agente 4: Python + FastAPI)_
+- **Banco:** _a definir (sugestão do Agente 3: PostgreSQL)_
+- **Frontend:** _a definir_
+- **Hospedagem:** _a definir_
+- **Filas/Agendador:** _a definir_
+
+## Modelo de dados (resumo)
+_pendente — Agente 3_
+
+## Riscos e pendências
+| Risco | Nível | Mitigação | Status |
+|-------|-------|-----------|--------|
+| Prefeituras mudarem o layout dos portais | alto | Conectores versionados + alerta de quebra | pendente |
+| Dados pessoais (servidores/folha) | alto | Revisão do Agente 6 antes de coletar | pendente |
+
+## Respostas do questionário
+**Rodada 1 (2026-12-03, respondido pelo dono):**
+1. Problema: "dados flutuantes"; usuários principais: prefeituras, ONGs de fomento, entre outros.
+2. Prefeituras/abrangência: os 6 municípios da Microrregião de Planejamento Rio Doce [VERIFICADO — `docs/questionario-original.md` e `docs/relatorio-2.md`, extraídos dos .docx]
+3. Tipos de dado: população, PIB, CNPJ, emprego formal, atores/ecossistema, potencial e lacunas [VERIFICADO — `docs/relatorio-2.md`]
+4. Uso: consulta + acesso fácil via API.
+5. Monetização: gratuito, tudo aberto, sem contas.
+
+**Rodada 2 (pendente):** confirmação da interpretação de "dados flutuantes"; municípios-piloto e abrangência; tipos de dado do MVP; frequência de atualização; orçamento/prazo.

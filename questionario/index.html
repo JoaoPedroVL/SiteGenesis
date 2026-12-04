@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionários — Ecossistema Rio Doce Genesis 2026</title>
+<style>
+  :root { --bg:#f4f6f8; --card:#fff; --ink:#1f2937; --muted:#6b7280; --accent:#0e7490; --accent-2:#155e75; --line:#d1d5db; --erro:#b91c1c; --ok:#047857; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+  header { background:var(--accent); color:#fff; padding:1.4rem 1rem; text-align:center; }
+  header h1 { margin:0; font-size:1.3rem; }
+  header p { margin:.35rem 0 0; font-size:.9rem; opacity:.92; max-width:760px; margin-left:auto; margin-right:auto; }
+  main { max-width:900px; margin:1.5rem auto; padding:0 1rem 5rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:1.25rem; margin-bottom:1rem; }
+  h2 { font-size:1.1rem; margin:0 0 .35rem; }
+  h3 { font-size:1rem; margin:1.5rem 0 .5rem; color:var(--accent-2); }
+  .sub { color:var(--muted); font-size:.88rem; margin:0 0 .75rem; }
+  .instrumentos { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:.9rem; }
+  .inst { border:1px solid var(--line); border-radius:10px; padding:1rem; background:#fff; cursor:pointer; text-align:left; display:flex; flex-direction:column; gap:.35rem; font:inherit; color:inherit; }
+  .inst:hover, .inst:focus-visible { border-color:var(--accent); box-shadow:0 0 0 2px rgba(14,116,144,.15); outline:none; }
+  .inst strong { font-size:1rem; }
+  .inst .meta { font-size:.82rem; color:var(--muted); }
+  .q { border-top:1px solid var(--line); padding-top:1.1rem; margin-top:1.1rem; }
+  .q:first-of-type { border-top:none; padding-top:0; margin-top:0; }
+  .q .enunciado { font-weight:600; margin-bottom:.15rem; }
+  .q .ajuda { font-size:.82rem; color:var(--muted); margin:0 0 .6rem; }
+  .opcoes { display:flex; flex-direction:column; gap:.35rem; }
+  .opcoes label { display:flex; gap:.5rem; align-items:flex-start; padding:.35rem .5rem; border:1px solid transparent; border-radius:8px; cursor:pointer; }
+  .opcoes label:hover { background:#f3f6f8; }
+  .opcoes input { margin-top:.25rem; }
+  .escala { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.35rem; }
+  .escala label { display:flex; gap:.5rem; align-items:flex-start; padding:.4rem .5rem; border:1px solid var(--line); border-radius:8px; cursor:pointer; font-size:.92rem; }
+  .escala input { margin-top:.2rem; }
+  .grupo { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:.6rem; }
+  .grupo label, .campo label { display:block; font-size:.85rem; font-weight:600; margin-bottom:.2rem; }
+  input[type=text], input[type=number], input[type=email], textarea, select {
+    width:100%; padding:.55rem .65rem; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; color:inherit;
+  }
+  textarea { min-height:90px; resize:vertical; }
+  table.tab { width:100%; border-collapse:collapse; font-size:.9rem; }
+  table.tab th, table.tab td { border:1px solid var(--line); padding:.4rem; text-align:left; }
+  table.tab th { background:#eef2f5; font-size:.82rem; }
+  table.tab input { min-width:90px; }
+  .acoes { position:sticky; bottom:0; display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:1rem; margin-top:1rem; }
+  button { background:var(--accent); color:#fff; border:none; border-radius:8px; padding:.7rem 1.2rem; font-size:1rem; font-weight:600; cursor:pointer; font-family:inherit; }
+  button.secundario { background:#fff; color:var(--accent); border:1px solid var(--accent); }
+  button:hover { filter:brightness(1.08); }
+  button:disabled { opacity:.55; cursor:wait; }
+  #status { font-size:.9rem; color:var(--muted); }
+  #progresso { font-size:.85rem; color:var(--accent); font-weight:600; }
+  .erro { color:var(--erro); font-size:.9rem; min-height:1.2em; }
+  .aviso { background:#fff7ed; border:1px solid #fdba74; border-radius:8px; padding:.75rem; font-size:.88rem; color:#9a3412; }
+  .sucesso { background:#ecfdf5; border:1px solid #6ee7b7; border-radius:8px; padding:1rem; color:#065f46; }
+  .consumido { border:1px solid var(--line); border-radius:8px; padding:.65rem; background:#f9fafb; font-size:.85rem; color:var(--muted); margin-bottom:.6rem; }
+  .link { color:var(--accent); }
+  .rodape { text-align:center; font-size:.82rem; color:var(--muted); margin-top:2rem; }
+  .voltar { background:none; border:none; color:var(--accent); cursor:pointer; font:inherit; padding:0; margin-bottom:.75rem; text-decoration:underline; }
+  .obrig { color:var(--erro); }
+  .q.invalido .enunciado { color:var(--erro); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Questionários — Ecossistema Rio Doce Genesis 2026</h1>
+  <p>Instrumentos da Entrega 1 do Projeto Gênesis 2026. Respostas exportadas em CSV com codebook para SPSS/R.</p>
+</header>
+<main>
+  <div id="app"></div>
+  <p class="rodape">
+    <a class="link" href="/api/export">Baixar CSV (todas as respostas)</a> ·
+    <a class="link" href="/api/codebook">Codebook (CSV)</a> ·
+    <a class="link" href="/api/respostas">API JSON</a>
+  </p>
+</main>
+
+<script>
+let SCHEMA = null;
+let INSTR = null;
+let answers = {};
+let consent = null;
+
+const app = document.getElementById("app");
+const $ = function (sel, root) { return (root || document).querySelector(sel); };
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+  });
+}
+
+function fetchJSON(url) {
+  return fetch(url).then(function (r) {
+    if (!r.ok) throw new Error("Falha ao carregar " + url);
+    return r.json();
+  });
+}
+
+function inicio() {
+  INSTR = null; answers = {}; consent = null;
+  app.innerHTML =
+    '<div class="card"><h2>Escolha o instrumento</h2>' +
+    '<p class="sub">Cada respondente preenche apenas um instrumento. O consentimento é obrigatório.</p>' +
+    '<div class="instrumentos" id="lista"></div></div>' +
+    '<p class="erro" id="erro"></p>';
+  const lista = document.getElementById("lista");
+  SCHEMA.instrumentos.forEach(function (inst) {
+    const n = contarPerguntas(inst);
+    const b = document.createElement("button");
+    b.className = "inst";
+    b.type = "button";
+    b.innerHTML = '<strong>' + esc(inst.nome) + '</strong>' +
+      '<span class="meta">' + esc(inst.publico) + '</span>' +
+      '<span class="meta">' + n + ' perguntas · ' + esc(inst.tempo) + '</span>';
+    b.addEventListener("click", function () { abrir(inst); });
+    lista.appendChild(b);
+  });
+}
+
+function contarPerguntas(inst) {
+  let n = 0;
+  inst.secoes.forEach(function (s) { n += s.perguntas.length; });
+  return n;
+}
+
+function abrir(inst) {
+  INSTR = inst; answers = {}; consent = null;
+  app.innerHTML = '';
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML =
+    '<button type="button" class="voltar" id="voltar">← voltar</button>' +
+    '<h2>' + esc(inst.nome) + '</h2>' +
+    '<p class="sub">' + esc(inst.publico) + ' · ' + esc(inst.tempo) + '</p>' +
+    '<div class="consumido"><strong>Consentimento:</strong> ' + esc(SCHEMA.consentimento) + '</div>' +
+    '<div class="opcoes" id="consent"></div>' +
+    '<h3>Identificação da coleta</h3>' +
+    '<div class="grupo">' +
+      '<div class="campo"><label for="respondente">Código do respondente (opcional)</label><input id="respondente" type="text" placeholder="ex.: A-ARACRUZ-01"></div>' +
+      '<div class="campo"><label for="entrevistador">Entrevistador/aplicador (opcional)</label><input id="entrevistador" type="text" placeholder="ex.: equipe Gênesis"></div>' +
+    '</div>' +
+    '<div id="formulario"></div>' +
+    '<div class="acoes">' +
+      '<button type="button" id="enviar">Enviar resposta</button>' +
+      '<span id="progresso"></span><span id="status"></span>' +
+    '</div>' +
+    '<p class="erro" id="erro"></p>';
+  app.appendChild(card);
+
+  const cons = document.getElementById("consent");
+  SCHEMA.opcoes_consentimento.forEach(function (txt, i) {
+    const lab = document.createElement("label");
+    lab.innerHTML = '<input type="radio" name="consent" value="' + i + '"> <span>' + esc(txt) + '</span>';
+    cons.appendChild(lab);
+  });
+  cons.addEventListener("change", function (e) {
+    if (e.target.name !== "consent") return;
+    consent = Number(e.target.value) === 0;
+    renderFormulario();
+  });
+
+  document.getElementById("voltar").addEventListener("click", inicio);
+  renderFormulario();
+  document.getElementById("enviar").addEventListener("click", enviar);
+}
+
+function renderFormulario() {
+  const cont = document.getElementById("formulario");
+  cont.innerHTML = '';
+  if (consent !== true) {
+    if (consent === false) {
+      cont.innerHTML = '<div class="aviso">Recusa registrada: nenhuma pergunta será feita e nenhuma resposta será coletada.</div>';
+    }
+    atualizarProgresso();
+    return;
+  }
+  INSTR.secoes.forEach(function (secao) {
+    const h = document.createElement("h3");
+    h.textContent = secao.titulo;
+    cont.appendChild(h);
+    secao.perguntas.forEach(function (q) { cont.appendChild(renderPergunta(q)); });
+  });
+  atualizarProgresso();
+}
+
+function visivel(q) {
+  if (!q.mostrarSe) return true;
+  const alvo = answers[q.mostrarSe.pergunta];
+  return q.mostrarSe.valores.indexOf(alvo) !== -1;
+}
+
+function renderPergunta(q) {
+  const div = document.createElement("div");
+  div.className = "q";
+  div.dataset.qid = q.id;
+  const ob = q.obrigatoria ? ' <span class="obrig" title="obrigatória">*</span>' : '';
+  const ajuda = q.ajuda ? '<p class="ajuda">' + esc(q.ajuda) + '</p>' : '';
+  let html = '<p class="enunciado">' + esc(q.id) + '. ' + esc(q.rotulo) + ob + '</p>' + ajuda;
+  html += '<div class="corpo"></div>';
+  div.innerHTML = html;
+  const corpo = $(".corpo", div);
+
+  const tiposEscala = { scale5: "scale5", scale5ns: "scale5ns", scale7: "scale7" };
+
+  if (q.tipo === "single") {
+    corpo.innerHTML = '<div class="opcoes"></div>';
+    const box = $(".opcoes", corpo);
+    q.opcoes.forEach(function (txt, i) {
+      const code = i + 1;
+      const lab = document.createElement("label");
+      lab.innerHTML = '<input type="radio" name="' + q.id + '" value="' + code + '"> <span>' + esc(txt) + '</span>';
+      box.appendChild(lab);
+    });
+    box.addEventListener("change", function (e) {
+      if (e.target.name !== q.id) return;
+      answers[q.id] = Number(e.target.value);
+      repintarCondicionais();
+      atualizarProgresso();
+      div.classList.remove("invalido");
+    });
+  } else if (tiposEscala[q.tipo]) {
+    const opcoes = SCHEMA.escalas[tiposEscala[q.tipo]];
+    corpo.innerHTML = '<div class="escala"></div>';
+    const box = $(".escala", corpo);
+    opcoes.forEach(function (txt, i) {
+      const code = i + 1;
+      const lab = document.createElement("label");
+      lab.innerHTML = '<input type="radio" name="' + q.id + '" value="' + code + '"> <span><strong>' + code + '</strong> — ' + esc(txt) + '</span>';
+      box.appendChild(lab);
+    });
+    box.addEventListener("change", function (e) {
+      if (e.target.name !== q.id) return;
+      answers[q.id] = Number(e.target.value);
+      atualizarProgresso();
+      div.classList.remove("invalido");
+    });
+  } else if (q.tipo === "multi") {
+    corpo.innerHTML = '<div class="opcoes"></div>';
+    const box = $(".opcoes", corpo);
+    q.opcoes.forEach(function (txt, i) {
+      const code = i + 1;
+      const lab = document.createElement("label");
+      lab.innerHTML = '<input type="checkbox" name="' + q.id + '" value="' + code + '"> <span>' + esc(txt) + '</span>';
+      box.appendChild(lab);
+    });
+    if (q.max) {
+      const aviso = document.createElement("p");
+      aviso.className = "ajuda";
+      aviso.textContent = "Máximo de " + q.max + " opções.";
+      corpo.appendChild(aviso);
+    }
+    box.addEventListener("change", function (e) {
+      if (e.target.name !== q.id) return;
+      let sel = Array.prototype.slice.call(box.querySelectorAll('input:checked')).map(function (x) { return Number(x.value); });
+      if (q.max && sel.length > q.max) {
+        e.target.checked = false;
+        sel = sel.filter(function (v) { return v !== Number(e.target.value); });
+        alert("Esta pergunta aceita no máximo " + q.max + " opções.");
+      }
+      answers[q.id] = sel;
+      atualizarProgresso();
+      div.classList.remove("invalido");
+    });
+  } else if (q.tipo === "number" || q.tipo === "text" || q.tipo === "textarea") {
+    let input;
+    if (q.tipo === "textarea") {
+      input = document.createElement("textarea");
+    } else {
+      input = document.createElement("input");
+      input.type = q.tipo === "number" ? "number" : "text";
+    }
+    input.name = q.id;
+    input.id = "in_" + q.id;
+    corpo.appendChild(input);
+    input.addEventListener("input", function () {
+      answers[q.id] = q.tipo === "number" && input.value !== "" ? Number(input.value) : (input.value || "");
+      atualizarProgresso();
+      div.classList.remove("invalido");
+    });
+  } else if (q.tipo === "group") {
+    const g = document.createElement("div");
+    g.className = "grupo";
+    q.campos.forEach(function (campo) {
+      const wrap = document.createElement("div");
+      wrap.className = "campo";
+      const id = q.id + "_" + campo.chave;
+      let controle;
+      if (campo.tipo === "single") {
+        controle = document.createElement("div");
+        controle.className = "opcoes";
+        campo.opcoes.forEach(function (txt, i) {
+          const lab = document.createElement("label");
+          lab.innerHTML = '<input type="radio" name="' + id + '" value="' + (i + 1) + '"> <span>' + esc(txt) + '</span>';
+          controle.appendChild(lab);
+        });
+      } else {
+        controle = document.createElement("input");
+        controle.type = campo.tipo === "number" ? "number" : "text";
+        controle.name = id;
+        controle.id = "in_" + id;
+      }
+      wrap.innerHTML = '<label>' + esc(campo.rotulo) + '</label>';
+      wrap.appendChild(controle);
+      g.appendChild(wrap);
+    });
+    corpo.appendChild(g);
+    g.addEventListener("change", function (e) {
+      if (!answers[q.id]) answers[q.id] = {};
+      const nome = e.target.name || "";
+      if (nome.indexOf(q.id + "_") !== 0) return;
+      const chave = nome.slice(q.id.length + 1);
+      answers[q.id][chave] = e.target.type === "number" && e.target.value !== "" ? Number(e.target.value) : e.target.value;
+      atualizarProgresso();
+      div.classList.remove("invalido");
+    });
+    g.addEventListener("input", function (e) {
+      if (!answers[q.id]) answers[q.id] = {};
+      const nome = e.target.name || "";
+      if (nome.indexOf(q.id + "_") !== 0) return;
+      const chave = nome.slice(q.id.length + 1);
+      answers[q.id][chave] = e.target.type === "number" && e.target.value !== "" ? Number(e.target.value) : e.target.value;
+      atualizarProgresso();
+      div.classList.remove("invalido");
+    });
+  } else if (q.tipo === "table") {
+    const table = document.createElement("table");
+    table.className = "tab";
+    let head = "<thead><tr><th>Item</th>";
+    q.colunas.forEach(function (c) { head += "<th>" + esc(c.rotulo) + "</th>"; });
+    head += "</tr></thead>";
+    let body = "<tbody>";
+    q.linhas.forEach(function (l) {
+      body += "<tr><th scope=\"row\">" + esc(l.rotulo) + "</th>";
+      q.colunas.forEach(function (c) {
+        body += "<td><input type=\"" + (c.tipo === "number" ? "number" : "text") + "\" name=\"" + q.id + "_" + l.chave + "_" + c.chave + "\" aria-label=\"" + esc(l.rotulo + " — " + c.rotulo) + "\"></td>";
+      });
+      body += "</tr>";
+    });
+    body += "</tbody>";
+    table.innerHTML = head + body;
+    corpo.appendChild(table);
+    function coletar(e) {
+      if (!answers[q.id]) answers[q.id] = {};
+      const nome = e.target.name || "";
+      const partes = nome.split("_");
+      if (partes[0] !== q.id) return;
+      const col = partes[partes.length - 1];
+      const row = partes.slice(1, -1).join("_");
+      if (!answers[q.id][row]) answers[q.id][row] = {};
+      answers[q.id][row][col] = e.target.type === "number" && e.target.value !== "" ? Number(e.target.value) : e.target.value;
+      atualizarProgresso();
+      div.classList.remove("invalido");
+    }
+    table.addEventListener("input", coletar);
+    table.addEventListener("change", coletar);
+  }
+
+  if (!visivel(q)) div.style.display = "none";
+  return div;
+}
+
+function repintarCondicionais() {
+  INSTR.secoes.forEach(function (s) {
+    s.perguntas.forEach(function (q) {
+      const el = document.querySelector('[data-qid="' + q.id + '"]');
+      if (el) el.style.display = visivel(q) ? "" : "none";
+    });
+  });
+}
+
+function respondida(q) {
+  const v = answers[q.id];
+  if (v === undefined || v === null) return false;
+  if (q.tipo === "multi") return Array.isArray(v) && v.length > 0;
+  if (q.tipo === "group") return v && Object.keys(v).length > 0;
+  if (q.tipo === "table") {
+    return v && Object.keys(v).some(function (r) { return v[r] && Object.keys(v[r]).some(function (c) { return String(v[r][c]).trim() !== ""; }); });
+  }
+  if (typeof v === "string") return v.trim() !== "";
+  return true;
+}
+
+function atualizarProgresso() {
+  const el = document.getElementById("progresso");
+  if (!el || !INSTR) return;
+  let total = 0, feitas = 0;
+  INSTR.secoes.forEach(function (s) {
+    s.perguntas.forEach(function (q) {
+      if (!visivel(q)) return;
+      total++;
+      if (respondida(q)) feitas++;
+    });
+  });
+  el.textContent = feitas + " de " + total + " respondidas";
+}
+
+function faltando() {
+  const res = [];
+  INSTR.secoes.forEach(function (s) {
+    s.perguntas.forEach(function (q) {
+      if (q.obrigatoria && visivel(q) && !respondida(q)) res.push(q);
+    });
+  });
+  return res;
+}
+
+function enviar() {
+  const erro = document.getElementById("erro");
+  const status = document.getElementById("status");
+  const btn = document.getElementById("enviar");
+  erro.textContent = "";
+
+  if (consent === null) { erro.textContent = "Marque o consentimento antes de enviar."; return; }
+
+  let payload = {
+    instrumento: INSTR.id,
+    consentimento: consent === true,
+    respondente: (document.getElementById("respondente").value || "").trim(),
+    entrevistador: (document.getElementById("entrevistador").value || "").trim()
+  };
+
+  if (consent === false) {
+    payload.respostas = {};
+  } else {
+    const falta = faltando();
+    if (falta.length) {
+      erro.textContent = "Faltam " + falta.length + " pergunta(s) obrigatória(s): " + falta.map(function (q) { return q.id; }).join(", ");
+      falta.forEach(function (q) {
+        const el = document.querySelector('[data-qid="' + q.id + '"]');
+        if (el) { el.classList.add("invalido"); el.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      });
+      return;
+    }
+    payload.respostas = answers;
+  }
+
+  btn.disabled = true;
+  status.textContent = "Enviando...";
+  fetch("/api/respostas", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).then(function (r) {
+    return r.json().then(function (corpo) { return { ok: r.ok, corpo: corpo }; });
+  }).then(function (x) {
+    if (!x.ok) throw new Error(x.corpo && x.corpo.erro ? x.corpo.erro : "falha no envio");
+    app.innerHTML = '<div class="card"><div class="sucesso"><strong>Resposta registrada.</strong><br>' +
+      (payload.consentimento ? "Total de respostas do instrumento: " + x.corpo.total_instrumento : "Recusa registrada sem coleta de dados.") +
+      '</div><p style="margin-top:1rem"><button type="button" id="novo">Responder outro</button></p>' +
+      '<p class="sub">O CSV consolidado está em <a class="link" href="/api/export">/api/export</a>.</p></div>';
+    document.getElementById("novo").addEventListener("click", inicio);
+  }).catch(function (e) {
+    status.textContent = "";
+    erro.textContent = "Erro: " + e.message + " (as respostas não foram enviadas)";
+  }).finally(function () { btn.disabled = false; });
+}
+
+fetchJSON("/schema.json").then(function (s) {
+  SCHEMA = s;
+  inicio();
+}).catch(function (e) {
+  app.innerHTML = '<div class="card"><div class="aviso">Não foi possível carregar o schema: ' + esc(e.message) + '</div></div>';
+});
+</script>
+</body>
+</html>

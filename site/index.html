@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ecossistema Rio Doce — Gênesis 2026</title>
+<meta name="description" content="Diagnóstico documental preliminar do ecossistema de empreendedorismo e inovação da Microrregião Rio Doce (ES). Dados por município: população, PIB, empresas, emprego e atores.">
+<style>
+  :root{
+    --bg:#0f172a;
+    --bg-2:#111c33;
+    --card:#ffffff;
+    --ink:#16202f;
+    --muted:#5b6b80;
+    --line:#e2e8f0;
+    --accent:#0e7490;
+    --accent-2:#155e75;
+    --accent-soft:#ecfeff;
+    --gold:#b45309;
+    --gold-soft:#fffbeb;
+    --ok:#047857;
+    --radius:14px;
+    --shadow:0 10px 30px rgba(15,23,42,.16);
+    --max:1120px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#eef2f6;color:var(--ink);line-height:1.55}
+  a{color:var(--accent-2)}
+  a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #0ea5e9;outline-offset:2px;border-radius:6px}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 1rem}
+
+  /* Header */
+  header.top{background:linear-gradient(135deg,#0f172a 0%,#12304a 55%,#0e7490 130%);color:#fff;padding:2.2rem 0 1.8rem;position:relative;overflow:hidden}
+  header.top::after{content:"";position:absolute;inset:0;background:radial-gradient(600px 220px at 85% 0%,rgba(14,165,233,.22),transparent 70%);pointer-events:none}
+  .marca{display:flex;align-items:center;gap:.7rem;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:#a5d8e6;font-weight:700}
+  .marca .ponto{width:9px;height:9px;border-radius:50%;background:#22d3ee;box-shadow:0 0 0 4px rgba(34,211,238,.18)}
+  header.top h1{margin:.5rem 0 .35rem;font-size:clamp(1.55rem,4vw,2.4rem);line-height:1.15;letter-spacing:-.02em}
+  header.top p.lead{margin:0;max-width:760px;color:#d7e6ee;font-size:clamp(.95rem,2.2vw,1.05rem)}
+  .selo{display:inline-flex;align-items:center;gap:.45rem;margin-top:1.1rem;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.45);color:#fde68a;padding:.35rem .8rem;border-radius:999px;font-size:.78rem;font-weight:600}
+  .selo::before{content:"";width:7px;height:7px;border-radius:50%;background:#fbbf24}
+
+  /* Controles */
+  .controles{background:var(--bg-2);border-top:1px solid rgba(255,255,255,.06);padding:1rem 0}
+  .controles .wrap{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;justify-content:space-between}
+  .campo-regiao{display:flex;flex-direction:column;gap:.3rem;min-width:min(320px,100%)}
+  .campo-regiao label{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:#93a9bd;font-weight:700}
+  .campo-regiao select{appearance:none;background:#0b1324 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23a5d8e6' viewBox='0 0 16 16'><path d='M4 6l4 4 4-4'/></svg>") no-repeat right .8rem center;color:#fff;border:1px solid #2b4160;border-radius:10px;padding:.7rem 2.4rem .7rem .9rem;font:inherit;font-size:1rem;font-weight:600;cursor:pointer}
+  .resumo-topo{display:flex;gap:1.4rem;flex-wrap:wrap;color:#cfe3ee;font-size:.85rem}
+  .resumo-topo strong{display:block;color:#fff;font-size:1.05rem}
+
+  /* Tabs */
+  .tabs-wrap{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+  .tabs{display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:thin;padding:.35rem 0}
+  .tabs button{flex:0 0 auto;background:none;border:none;border-bottom:3px solid transparent;padding:.75rem .68rem;font:inherit;font-size:.88rem;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .tabs button:hover{color:var(--accent-2);background:#f8fafc}
+  .tabs button[aria-selected="true"]{color:var(--accent-2);border-bottom-color:var(--accent)}
+
+  main{padding:1.6rem 0 4rem}
+  .painel{animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .grid{display:grid;gap:1rem}
+  .grid.k4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .grid.k3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .grid.k2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .grid.duplo{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media (max-width:760px){ .grid.duplo{grid-template-columns:1fr} }
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.15rem 1.2rem;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .card h2{margin:0 0 .2rem;font-size:1.08rem;letter-spacing:-.01em}
+  .card h3{margin:1.2rem 0 .5rem;font-size:.95rem;color:var(--accent-2)}
+  .card h3:first-child{margin-top:0}
+  .card p{margin:.45rem 0}
+  .card .sub{color:var(--muted);font-size:.86rem}
+
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.05rem 1.15rem;position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+  .kpi .rotulo{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  .kpi .valor{font-size:1.65rem;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:.25rem 0 .15rem}
+  .kpi .nota{font-size:.78rem;color:var(--muted)}
+  .kpi.dourado::before{background:var(--gold)}
+
+  .tabela-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+  table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:520px}
+  caption{text-align:left;padding:.8rem .9rem .2rem;font-weight:700;font-size:.92rem}
+  th,td{padding:.62rem .75rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  thead th{background:#f1f5f9;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:#475569;white-space:nowrap}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#f8fafc}
+  tbody tr.sel{background:#ecfeff;box-shadow:inset 3px 0 0 var(--accent)}
+  tbody tr.sel:hover{background:#e0f7fb}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tfoot td{background:#f8fafc;font-weight:700;border-top:2px solid var(--line)}
+
+  /* Barras comparativas */
+  .barras{display:flex;flex-direction:column;gap:.4rem;margin:.6rem 0 .2rem}
+  .bar-row{display:grid;grid-template-columns:132px 1fr 104px;gap:.65rem;align-items:center;font-size:.84rem}
+  .bar-row .nome{font-weight:600;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-row.sel .nome{color:var(--accent-2)}
+  .bar-track{display:block;background:#eef2f6;border-radius:7px;height:15px;overflow:hidden}
+  .bar-fill{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#0e7490,#22d3ee);min-width:2px}
+  .bar-row.sel .bar-fill{background:linear-gradient(90deg,#b45309,#f59e0b)}
+  .bar-row .val{text-align:right;font-variant-numeric:tabular-nums;color:#475569;white-space:nowrap}
+  .bar-row.sel .val{color:#92400e;font-weight:700}
+  .posicao{display:inline-flex;align-items:center;gap:.35rem;background:#ecfeff;border:1px solid #a5f3fc;color:#155e75;border-radius:999px;font-size:.78rem;font-weight:700;padding:.2rem .6rem}
+  @media (max-width:520px){
+    .bar-row{grid-template-columns:96px 1fr 88px;font-size:.78rem;gap:.45rem}
+  }
+
+  .fonte{font-size:.78rem;color:var(--muted);margin:.55rem 0 0}
+  .nota-metodologica{background:var(--gold-soft);border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:10px;padding:.8rem .95rem;font-size:.86rem;color:#78350f;margin-top:1rem}
+  .nota-metodologica strong{color:#92400e}
+  .aviso-geral{background:var(--accent-soft);border:1px solid #a5f3fc;border-left:4px solid #06b6d4;border-radius:10px;padding:.85rem .95rem;font-size:.86rem;color:#155e75}
+
+  ul.lista{margin:.4rem 0 .2rem;padding-left:1.15rem}
+  ul.lista li{margin:.35rem 0}
+  .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0}
+  .chip{display:inline-block;background:#eef2f7;border:1px solid #dbe4ee;color:#334155;font-size:.78rem;padding:.22rem .6rem;border-radius:999px;font-weight:600}
+  .chip.verde{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+  .chip.ambar{background:#fffbeb;border-color:#fde68a;color:#92400e}
+
+  .ator{border:1px solid var(--line);border-radius:10px;padding:.75rem .85rem;margin:.5rem 0;background:#fbfdff}
+  .ator strong{display:block;font-size:.93rem;color:var(--accent-2)}
+  .ator span{font-size:.86rem;color:#334155}
+
+  .acao{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:.85rem .95rem;font-size:.9rem;color:#14532d;margin-top:.5rem}
+  .acao strong{color:#166534}
+
+  .duas-col{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .divisor{height:1px;background:var(--line);margin:1rem 0}
+
+  .badge-status{display:inline-flex;align-items:center;gap:.35rem;font-size:.72rem;font-weight:700;padding:.2rem .55rem;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+  .badge-status.confirmado{background:#ecfdf5;color:#047857}
+  .badge-status.parcial{background:#fffbeb;color:#b45309}
+  .badge-status.lacuna{background:#fef2f2;color:#b91c1c}
+
+  footer.rodape{background:#0b1324;color:#8fa6ba;padding:1.8rem 0;font-size:.82rem}
+  footer.rodape .wrap{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center}
+  footer.rodape a{color:#a5d8e6}
+
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  @media (max-width:640px){
+    .tabs button{padding:.7rem .6rem;font-size:.83rem}
+    .resumo-topo{gap:1rem}
+    .kpi .valor{font-size:1.4rem}
+  }
+  @media print{
+    header.top,.controles,.tabs-wrap,footer.rodape{position:static}
+    body{background:#fff}
+    .card,.kpi,.tabela-wrap{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="marca"><span class="ponto" aria-hidden="true"></span> Gênesis Rio Doce 2026 · Entrega 1</div>
+    <h1>Ecossistema de empreendedorismo e inovação da Microrregião Rio Doce</h1>
+    <p class="lead">Retrato territorial dos seis municípios — Aracruz, Ibiraçu, João Neiva, Linhares, Rio Bananal e Sooretama — a partir do <strong>Relatório 2 Preliminar</strong>. Selecione a região e navegue pelas abas.</p>
+    <span class="selo">Diagnóstico documental preliminar · não é avaliação de impacto</span>
+  </div>
+</header>
+
+<div class="controles">
+  <div class="wrap">
+    <div class="campo-regiao">
+      <label for="regiao">Região</label>
+      <select id="regiao">
+        <option value="microrregiao">Microrregião Rio Doce (conjunto)</option>
+        <option value="aracruz">Aracruz</option>
+        <option value="ibiraçu">Ibiraçu</option>
+        <option value="joão neiva">João Neiva</option>
+        <option value="linhares">Linhares</option>
+        <option value="rio bananal">Rio Bananal</option>
+        <option value="sooretama">Sooretama</option>
+      </select>
+    </div>
+    <div class="resumo-topo" id="resumo-topo" aria-live="polite"></div>
+  </div>
+</div>
+
+<nav class="tabs-wrap" aria-label="Seções do diagnóstico">
+  <div class="wrap">
+    <div class="tabs" role="tablist" id="tabs"></div>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+    <section id="painel" role="tabpanel" aria-live="polite"></section>
+  </div>
+</main>
+
+<footer class="rodape">
+  <div class="wrap">
+    <p style="margin:0">Fonte: Relatório 2 Preliminar — Estudo de Diagnóstico Aplicado, Gênesis Rio Doce 2026 (Entrega 1).</p>
+    <p style="margin:0"><a href="../questionario/index.html">Questionários da pesquisa de campo</a></p>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   DADOS — extraídos de docs/relatorio-2.md (sem invenção).
+   Campos marcados com `obs` reproduzem ressalvas do relatório.
+   ============================================================ */
+const DADOS = {
+  "microrregiao": {
+    nome: "Microrregião Rio Doce",
+    curto: "Microrregião",
+    populacao: { censo2022: 333129, estimativa2026: 365821, variacao: "9,8%" },
+    pib: { valorMi: 20414.4, texto: "R$ 20,41 bi", participacao: "—", crescimento: null,
+           destaque: "Soma dos seis municípios a preços correntes; não é medida de renda domiciliar." },
+    cnpj: { abertas: 9050, fechadas: 5239, saldo: 7469, variacao: "—", razao: "—" },
+    rais: { vinculos: null, obs: "O relatório não consolida total regional devido a divergências entre painéis para João Neiva e Linhares." },
+    perfil: null,
+    leitura: "Dois polos de maior escala (Linhares e Aracruz) e quatro municípios de menor porte (Sooretama, Rio Bananal, João Neiva e Ibiraçu) com cadeias produtivas locais, demandas de modernização e espaço para ganhos rápidos de acesso a orientação, crédito, compras públicas e tecnologia. O potencial é mais forte como rede microrregional articulada do que como seis sistemas isolados.",
+    potencial: {
+      vetor: "Escala combinada (365,8 mil hab. estimados em 2026; ~R$ 20,4 bi de PIB em 2023), núcleos incubadores do Ifes e rede de Salas do Empreendedor.",
+      temas: ["Agroindústria e cadeias rurais", "Fornecedores industriais e logísticos", "Digitalização de pequenos negócios", "Soluções sustentáveis"],
+      condicao: "Governança microrregional ativa, encaminhamento entre municípios e indicadores comuns entre as Entregas 1 e 5."
+    },
+    atores: [],
+    setores: "Agroindústria e cadeias rurais; fornecedores industriais/logísticos; digitalização de pequenos negócios; soluções sustentáveis.",
+    lacuna: "Evidência pública assimétrica: Linhares e Aracruz concentram registros detalhados; os demais exigem consulta ativa. Não há cadastro regional unificado de atores, habitats, mentores e agentes de fomento.",
+    acao: "Executar coleta integrada nos seis municípios, designar pontos focais, validar o inventário com atores locais e fechar o primeiro ciclo com oficina microrregional.",
+    status: "parcial",
+    desafios: [
+      "Assimetria de informação e de visibilidade entre os municípios.",
+      "Ausência de cadastro unificado de startups, negócios em incubação, habitats, laboratórios, mentores e agentes de fomento.",
+      "Heterogeneidade de indicadores institucionais: é preciso distinguir atendimentos brutos de empreendedores únicos, negócios únicos, encaminhamentos e crédito contratado.",
+      "Articulação regional presumida versus efetiva: parcerias pontuais não garantem fluxos contínuos.",
+      "Cobertura incompleta por estágio de maturidade (da ideação ao acesso a mercado).",
+      "Reconstrução retrospectiva pré-Gênesis: separar registros históricos de percepções.",
+      "Dados de 2025 e do saldo 2023–2025 são extração preliminar, sujeitos a conferência."
+    ],
+    fontes: [
+      "FAPES. Edital nº 11/2026 — Programa Gênesis (2ª alteração, 6 nov. 2026).",
+      "IBGE. Estimativas da população residente (ref. 1º jul. 2026).",
+      "IBGE/IJSN. PIB dos Municípios do ES, 2022 e 2023 (SIDRA, tabela 5938).",
+      "MTE. RAIS 2025 e Novo Caged.",
+      "MEMP. Mapa de Empresas; tabulação Dados no Mapa (NanoIris), cadastro set./2026.",
+      "IJSN. Características do Emprego Formal no ES — RAIS 2025."
+    ]
+  },
+
+  "aracruz": {
+    nome: "Aracruz",
+    curto: "Aracruz",
+    populacao: { censo2022: 94765, estimativa2026: 104304, variacao: "10,01%" },
+    pib: { valorMi: 7724.8, texto: "R$ 7,72 bi", participacao: "3,7% do PIB estadual", crescimento: null,
+           destaque: "Forte base industrial/portuária: celulose e papel, operações portuárias, fornecedores e serviços empresariais." },
+    cnpj: { abertas: 2526, fechadas: 1496, saldo: 1923, variacao: "+13%", razao: 1.69 },
+    rais: { vinculos: 38203, obs: "Painel municipal baseado na RAIS 2025/MTE." },
+    perfil: { partPop: "28,5%", partPib: "37,8%", pibHab: "R$ 74,1 mil", vinculos100: "36,6", aberturas1000: "24,2", razao: "1,69" },
+    leitura: "Aracruz reúne demanda potencial de inovação industrial e logística e uma interface institucional visível para micro e pequenos negócios. A prioridade diagnóstica é verificar se a rede de apoio consegue conectar startups e fornecedores às empresas âncora, bem como medir o acesso de negócios dos distritos, empreendedores rurais e grupos sub-representados.",
+    potencial: {
+      vetor: "Elevada densidade de vínculos formais e participação no PIB; indústria, logística portuária, Casa do Futuro e Núcleo Incubador do Ifes.",
+      temas: ["Inovação aberta industrial/portuária", "Manutenção e automação", "Eficiência energética", "Sustentabilidade", "Cadeia de fornecedores"],
+      condicao: "Conectar desafios de empresas âncora e fornecedores a startups/proponentes e ampliar alcance para distritos e áreas rurais."
+    },
+    atores: [
+      { nome: "Casa do Futuro", desc: "Equipamento da Prefeitura que integra Sala do Empreendedor, Agência Nossocrédito e atendimento do Sebrae." },
+      { nome: "Sala do Empreendedor", desc: "A Prefeitura noticiou mais de 11 mil atendimentos em 2025 — número a conferir quanto a período, repetições e usuários únicos. Recebeu reconhecimento do Sebrae em 2025." },
+      { nome: "Sebrae", desc: "Atendimento dentro da Casa do Futuro; reconheceu a Sala do Empreendedor em 2025." },
+      { nome: "Agência Nossocrédito", desc: "Integra a Casa do Futuro, conforme o relatório." },
+      { nome: "Núcleo Incubador do Ifes — Campus Aracruz", desc: "Infraestrutura, orientação e articulação com o ecossistema (via Agifes)." }
+    ],
+    setores: "Indústria, celulose/papel, porto/logística, fornecedores e serviços empresariais.",
+    lacuna: "Validar atendimentos únicos, conexões sistemáticas com empresas âncora, fluxo de startups/fornecedores e cobertura territorial (distritos e áreas rurais).",
+    acao: "Organizar agenda de desafios empresariais em celulose/papel, portos/logística, manutenção, automação, eficiência energética e sustentabilidade; promover sessões de inovação aberta e registrar propostas qualificadas, testadas ou encaminhadas à incubação.",
+    status: "confirmado",
+    desafios: [
+      "Conferir se os 11 mil atendimentos são usuários únicos e qual o período.",
+      "Criar protocolo de encaminhamento entre Casa do Futuro e Núcleo Incubador.",
+      "Medir acesso de distritos, empreendedores rurais e grupos sub-representados.",
+      "Conectar sistematicamente startups e fornecedores às empresas âncora."
+    ],
+    fontes: [
+      "Prefeitura de Aracruz. Casa do Futuro / Sala do Empreendedor (notícias de atendimento).",
+      "Ifes/Agifes. Núcleo Incubador do Campus Aracruz.",
+      "IBGE; IBGE/IJSN; RAIS 2025/MTE; Mapa de Empresas / Dados no Mapa."
+    ]
+  },
+
+  "ibiraçu": {
+    nome: "Ibiraçu",
+    curto: "Ibiraçu",
+    populacao: { censo2022: 11723, estimativa2026: 12350, variacao: "5,4%" },
+    pib: { valorMi: 359.7, texto: "R$ 359,7 mi", participacao: "—", crescimento: null,
+           destaque: "Menor população e menor PIB entre os seis municípios no recorte disponível." },
+    cnpj: { abertas: 309, fechadas: 191, saldo: 173, variacao: "+7%", razao: 1.62 },
+    rais: { vinculos: 3595, obs: "Painel municipal baseado na RAIS 2025/MTE." },
+    perfil: { partPop: "3,4%", partPib: "1,8%", pibHab: "R$ 29,1 mil", vinculos100: "25,0", aberturas1000: "25,0", razao: "1,62" },
+    leitura: "Há evidência de atendimento a microempreendedores e de capacidade municipal de conexão com o Sebrae. Ainda não foi confirmada estrutura dedicada de inovação no município. O diagnóstico deve esclarecer volume e perfil de usuários, serviços de crédito e formalização, compras públicas acessíveis a pequenos negócios e articulação com Ifes/Aracruz e Linhares.",
+    potencial: {
+      vetor: "Estrutura municipal ágil com Sala do Empreendedor, agentes de desenvolvimento, parceria com Sebrae e implantação do Contrata+Brasil.",
+      temas: ["Compras públicas para micro e pequenos negócios", "Qualificação gerencial", "Serviços locais", "Turismo", "Pequena agroindústria"],
+      condicao: "Manter continuidade do atendimento e criar rota prática de mentoria e encaminhamento para os núcleos do Ifes."
+    },
+    atores: [
+      { nome: "Sala do Empreendedor", desc: "Mantida pela Prefeitura; em 2025 foram designados agentes de desenvolvimento." },
+      { nome: "Agentes de desenvolvimento", desc: "Designados pelo município em 2025, conforme o relatório." },
+      { nome: "Sebrae", desc: "Cooperação para capacitação da Sala e implantação do Contrata+Brasil; reconhecimento bronze da Rede Capixaba de Salas do Empreendedor." },
+      { nome: "Contrata+Brasil", desc: "Instrumento de compras públicas voltado a micro e pequenos negócios, em implantação no município." }
+    ],
+    setores: "Micro e pequenos negócios, compras públicas, produção rural, serviços e turismo.",
+    lacuna: "Medir continuidade do atendimento, demandas, acesso a crédito e fluxo para incubadoras; validar as vocações locais com evidências.",
+    acao: "Oferecer busca ativa de proponentes, oficina itinerante e mentoria híbrida com ponto local; identificar desafios de agroindústria, turismo, serviços e compras públicas; criar fluxo de encaminhamento para formação e incubação nos campi do Ifes.",
+    status: "parcial",
+    desafios: [
+      "Confirmar se há estrutura dedicada de inovação (não identificada).",
+      "Medir volume e perfil dos usuários da Sala do Empreendedor.",
+      "Estruturar encaminhamento para incubação em Aracruz e Linhares.",
+      "Validar vocações (agroindústria, turismo, serviços) com associações e produtores."
+    ],
+    fontes: [
+      "Prefeitura de Ibiraçu. Sala do Empreendedor, agente de desenvolvimento, ações com Sebrae/Contrata+Brasil; Portaria nº 27.390/2025.",
+      "IBGE; IBGE/IJSN; RAIS 2025/MTE; Mapa de Empresas / Dados no Mapa."
+    ]
+  },
+
+  "joão neiva": {
+    nome: "João Neiva",
+    curto: "João Neiva",
+    populacao: { censo2022: 14079, estimativa2026: 14203, variacao: "0,9%" },
+    pib: { valorMi: 615.7, texto: "R$ 615,7 mi", participacao: "—", crescimento: null,
+           destaque: "Escala menor que os polos de Linhares e Aracruz." },
+    cnpj: { abertas: 315, fechadas: 197, saldo: 215, variacao: "+10%", razao: 1.60 },
+    rais: { vinculos: 3769, obs: "Divergência entre painéis secundários (3.769 e 3.807). Valor indicativo, sujeito a conferência na base oficial da RAIS." },
+    perfil: { partPop: "3,9%", partPib: "3,0%", pibHab: "R$ 43,4 mil", vinculos100: "26,5*", aberturas1000: "22,2", razao: "1,60" },
+    leitura: "A presença de uma ação integrada de crédito e apoio empresarial oferece um ponto de partida para mapear microempresas, empreendedoras e mecanismos de financiamento. A busca documental não confirmou hub local; importa verificar se a Sala atua como serviço contínuo, se há agentes de desenvolvimento ativos e como empreendedores acessam as estruturas de Linhares e Aracruz.",
+    potencial: {
+      vetor: "Experiência registrada em crédito orientado e empreendedorismo feminino (Nossocrédito Juntas), articulada à Sala do Empreendedor.",
+      temas: ["Empreendedorismo feminino", "Micro e pequenas empresas", "Acesso a crédito", "Gestão digital", "Conexão com redes regionais"],
+      condicao: "Verificar continuidade das ações, ampliar escuta local e integrar negócios às trilhas e mentorias da microrregião."
+    },
+    atores: [
+      { nome: "Sala do Empreendedor", desc: "Porta de entrada municipal para atendimento empresarial." },
+      { nome: "Nossocrédito Juntas", desc: "Ação de 2025 promovida pela Sala do Empreendedor em parceria com Sebrae, Aderes e Banestes, com foco em empreendedorismo feminino e acesso ao crédito." },
+      { nome: "Sebrae", desc: "Parceiro da ação Nossocrédito Juntas (2025)." },
+      { nome: "Aderes", desc: "Parceira da ação Nossocrédito Juntas (2025)." },
+      { nome: "Banestes", desc: "Parceiro da ação Nossocrédito Juntas (2025)." }
+    ],
+    setores: "Microempresas, empreendedorismo feminino, produtores e serviços.",
+    lacuna: "Atualizar oferta e resultados da ação, medir usuários únicos e mapear as redes locais.",
+    acao: "Repetir e ampliar a escuta com mulheres empreendedoras, micro e pequenas empresas e produtores; incluir módulo de necessidades de financiamento, gestão digital, mercado e formalização; conectar projetos a incubadoras e serviços técnicos regionais.",
+    status: "parcial",
+    desafios: [
+      "Verificar continuidade e abrangência do Nossocrédito Juntas.",
+      "Confirmar se a Sala funciona como serviço contínuo e se há agentes de desenvolvimento ativos.",
+      "Mapear como empreendedores acessam as estruturas de Linhares e Aracruz.",
+      "Divergência de vínculos RAIS (3.769 × 3.807) a conferir."
+    ],
+    fontes: [
+      "Prefeitura de João Neiva. “João Neiva celebra o Mês da Mulher com ação promocional Nossocrédito Juntas”, 2025.",
+      "IBGE; IBGE/IJSN; RAIS 2025/MTE (painéis MINDATA); Mapa de Empresas / Dados no Mapa."
+    ]
+  },
+
+  "linhares": {
+    nome: "Linhares",
+    curto: "Linhares",
+    populacao: { censo2022: 166786, estimativa2026: 185621, variacao: "11,3%" },
+    pib: { valorMi: 10014.4, texto: "R$ 10,01 bi", participacao: "4,8% do PIB estadual", crescimento: "+26,8% em 2023 (IJSN)",
+           destaque: "Maior massa populacional, econômica e de aberturas de CNPJ; alta diversificação urbana e rural." },
+    cnpj: { abertas: 5023, fechadas: 2869, saldo: 4416, variacao: "+15%", razao: 1.75 },
+    rais: { vinculos: 56851, obs: "Divergência entre painéis secundários (56.851 e 57.257). Valor indicativo, sujeito a conferência na base oficial da RAIS." },
+    perfil: { partPop: "50,7%", partPib: "49,1%", pibHab: "R$ 54,0 mil", vinculos100: "30,6*", aberturas1000: "27,1", razao: "1,75" },
+    leitura: "Linhares apresenta a maior concentração de instituições, escala de mercado e capacidade potencial para atuar como nó de serviços, formação e incubação. O risco é a concentração territorial: a oferta regional precisa alcançar os outros cinco municípios e compartilhar conhecimento, vagas, mentorias e eventos. Também é preciso distinguir comitê formalizado de governança efetiva por reuniões, decisões e implementação.",
+    potencial: {
+      vetor: "Maior massa crítica populacional, econômica e de abertura de CNPJs; concentra InovaLinhares, Comitê, Espaço Empresa, Espírito Hub, Ifes e Faceli.",
+      temas: ["Agronegócio / AgroTech", "Alimentos e indústria", "Economia digital", "Comércio e serviços", "Inovação em serviços públicos"],
+      condicao: "Evitar concentração excessiva e transformar estruturas formais em projetos, testes e vagas acessíveis aos demais municípios."
+    },
+    atores: [
+      { nome: "Secretaria Municipal de Desenvolvimento Econômico", desc: "Responsável pelo lançamento do Espaço Empresa em novembro de 2026." },
+      { nome: "Espaço Empresa", desc: "Lançado em novembro de 2026; acolhimento, orientação e conexão para novos investidores, indústrias e empreendedores." },
+      { nome: "InovaLinhares / Ecossistema Local de Inovação", desc: "Articulação entre prefeitura, instituições de ensino, incubadoras e aceleradoras para fomentar startups e transformação digital." },
+      { nome: "Comitê Municipal de Desenvolvimento Econômico", desc: "Empossado em 2025, com 36 integrantes e oito eixos estratégicos (empreendedorismo, agronegócio, ciência, inovação, sustentabilidade, qualificação, logística)." },
+      { nome: "Núcleo Incubador do Ifes — Campus Linhares", desc: "Extensão e incubação, pré-incubação de ideias e suporte a projetos tecnológicos." },
+      { nome: "Faceli", desc: "Instituição municipal de ensino superior." },
+      { nome: "Espírito Hub", desc: "Habitat de inovação; o relatório cita a inauguração da nova sede em Linhares." },
+      { nome: "Espírito Summit", desc: "Evento de inovação, tecnologia e empreendedorismo do norte capixaba; 5ª edição em junho de 2026, no Conceição Hall." },
+      { nome: "Programa Desenvolve + Linhares", desc: "Alinhamento entre poder público, setor produtivo e líderes empresariais, da agricultura a hubs de economia digital." },
+      { nome: "Cidade Empreendedora", desc: "Programa de melhoria do ambiente de negócios, conforme o relatório." },
+      { nome: "Aceleradora de MEI", desc: "Suporte a microempreendedores individuais, mulheres empreendedoras e jovens (JEEP)." },
+      { nome: "Hackathon + Aceleração", desc: "Parcerias em programas de aceleração, mentoria e editais de inovação." },
+      { nome: "Lidera AgroTech", desc: "Feiras e eventos de inovação voltados ao agronegócio e tecnologia no campo." },
+      { nome: "Inovação em Movimento (Sebrae/ES)", desc: "Ciclo de workshops regionais para governança e capacitação de startups." },
+      { nome: "Sebrae/ES, Senac-ES e Findes", desc: "Unidades operacionais que executam diagnóstico (ELI), trilhas de capacitação e metodologias de gestão." },
+      { nome: "Conecta Linhares", desc: "Parceria com o governo do Estado anunciada em março de 2026; execução e entregas a verificar." }
+    ],
+    setores: "Indústria, agroindústria, agricultura, comércio/serviços, tecnologia e serviços públicos.",
+    lacuna: "Medir governança ativa (reuniões, decisões, implementação), projetos implementados e alcance efetivo aos outros cinco municípios.",
+    acao: "Pactuar com o Comitê uma agenda de desafios e inovação aberta; ativar Núcleo Incubador e Faceli em mentorias, prototipagem e pesquisa aplicada; ofertar trilhas híbridas para os seis municípios; adotar painel comum de indicadores.",
+    status: "confirmado",
+    desafios: [
+      "Distinguir comitê formalizado de governança efetiva.",
+      "Verificar execução e entregas do Conecta Linhares.",
+      "Medir alcance da oferta regional aos demais municípios.",
+      "Divergência de vínculos RAIS (56.851 × 57.257) a conferir.",
+      "Evitar concentração territorial da oferta."
+    ],
+    fontes: [
+      "Prefeitura de Linhares. InovaLinhares (2024); Comitê Municipal de Desenvolvimento Econômico (2025); Espaço Empresa; Conecta Linhares (mar. 2026).",
+      "Ifes/Agifes. Núcleo Incubador do Campus Linhares; editais de incubação e pré-incubação 2026.",
+      "Faceli. Instituição municipal de ensino superior.",
+      "IBGE; IBGE/IJSN; RAIS 2025/MTE; Mapa de Empresas / Dados no Mapa."
+    ]
+  },
+
+  "rio bananal": {
+    nome: "Rio Bananal",
+    curto: "Rio Bananal",
+    populacao: { censo2022: 19274, estimativa2026: 20467, variacao: "6,2%" },
+    pib: { valorMi: 787.9, texto: "R$ 787,9 mi", participacao: "—", crescimento: "+24,1% em 2022 (IJSN)",
+           destaque: "Oscilação/dinamismo da produção em um ano; não permite inferir continuidade, produtividade ou inovação." },
+    cnpj: { abertas: 277, fechadas: 178, saldo: 242, variacao: "+13%", razao: 1.56 },
+    rais: { vinculos: 3031, obs: "Painel municipal baseado na RAIS 2025/MTE." },
+    perfil: { partPop: "5,6%", partPib: "3,9%", pibHab: "R$ 38,5 mil", vinculos100: "14,8", aberturas1000: "13,5", razao: "1,56" },
+    leitura: "O município precisa de uma etapa de descoberta local mais intensa que os polos com estrutura documentada: validar quem presta orientação, como os empreendedores acessam crédito, capacitação, compras e tecnologia e que iniciativas locais não aparecem em registros online. A conexão com Linhares e com a rede estadual pode ampliar o acesso se houver mobilização local e canais de atendimento.",
+    potencial: {
+      vetor: "Base produtiva com forte hipótese de relevância agrícola/rural e complementaridade regional, com espaço para estruturação e acesso.",
+      temas: ["Produção agropecuária", "Beneficiamento e qualidade agrícola", "Cooperativismo", "Crédito orientado", "Atendimento itinerante/híbrido"],
+      condicao: "Mapear atores locais via busca ativa, designar ponto focal e validar vocações com produtores e associações."
+    },
+    atores: [],
+    setores: "Agropecuária, transformação de alimentos e serviços — hipóteses a verificar.",
+    lacuna: "Identificar ponto focal, atores existentes, canais de apoio e projetos; a caracterização documental é insuficiente.",
+    acao: "Designar ponto focal municipal, realizar oficina de escuta territorial e busca ativa; mapear cadeias agropecuárias, processamento de alimentos e serviços com RAIS, PAM/IBGE, associações e entrevistas; oferecer atendimento itinerante/híbrido com metas de alcance.",
+    status: "lacuna",
+    desafios: [
+      "Não há informação pública suficiente para caracterizar a oferta local de apoio.",
+      "Menor densidade de vínculos formais (14,8/100 hab.) e de aberturas de CNPJ (13,5/1.000 hab.).",
+      "Hipótese de maior peso de trabalho rural, produção familiar ou informalidade — exige campo.",
+      "Vocações setoriais são hipóteses, não prioridades demonstradas."
+    ],
+    fontes: [
+      "IBGE; IBGE/IJSN; RAIS 2025/MTE (data-br); Mapa de Empresas / Dados no Mapa.",
+      "Relatório 2 Preliminar — seção 4.5 (Rio Bananal)."
+    ]
+  },
+
+  "sooretama": {
+    nome: "Sooretama",
+    curto: "Sooretama",
+    populacao: { censo2022: 26502, estimativa2026: 28876, variacao: "9,0%" },
+    pib: { valorMi: 911.9, texto: "R$ 911,9 mi", participacao: "—", crescimento: "+29,0% em 2023 (IJSN)",
+           destaque: "Maior variação de PIB registrada entre os municípios do Rio Doce listados; não é medida de inovação nem ganho distribuído." },
+    cnpj: { abertas: 600, fechadas: 308, saldo: 500, variacao: "+25%", razao: 1.95 },
+    rais: { vinculos: 6823, obs: "Painel municipal baseado na RAIS 2025/MTE." },
+    perfil: { partPop: "7,9%", partPib: "4,5%", pibHab: "R$ 31,6 mil", vinculos100: "23,6", aberturas1000: "19,5", razao: "1,95" },
+    leitura: "A estrutura municipal de apoio é recente e pode atuar como porta de entrada para formalização, orientação e encaminhamento, mas precisa demonstrar continuidade, cobertura e integração às redes de inovação. A variação do PIB torna especialmente importante identificar quais atividades explicaram a expansão e se existem demandas de produtividade, tecnologia ou acesso a mercado.",
+    potencial: {
+      vetor: "Forte expansão recente do PIB (+29,0% em 2023) e alta razão abertura/baixa de CNPJ (1,95 em 2025), apoiada por Sala do Empreendedor com Selo Prata.",
+      temas: ["Formalização e gestão de novos negócios", "Comércio e serviços locais", "Produção agrícola", "Agregação de valor agroindustrial"],
+      condicao: "Apurar usuários únicos e setores que explicam o dinamismo recente e conectar empreendedores à pré-incubação e ao crédito."
+    },
+    atores: [
+      { nome: "Sala do Empreendedor", desc: "Inaugurada em agosto de 2025; recebeu Selo Prata do Sebrae/ES em dezembro de 2025. Previsão de cerca de 2 mil empreendedores atendidos direta e indiretamente no ano — a substituir por resultado realizado e usuários únicos." },
+      { nome: "Sebrae/ES", desc: "Concedeu o Selo Prata à Sala do Empreendedor em dezembro de 2025." }
+    ],
+    setores: "Negócios locais, produção rural e agroindústria — validar com evidências.",
+    lacuna: "Confirmar resultados da Sala, usuários únicos e as atividades que explicam a expansão do PIB.",
+    acao: "Consolidar o cadastro de empreendedores da Sala sem duplicidade; realizar diagnóstico de necessidades; aproximar empreendedores de pré-incubação/mentoria do Ifes e de crédito; testar agenda de soluções para cadeias produtivas locais com acompanhamento de pilotos.",
+    status: "parcial",
+    desafios: [
+      "Substituir a previsão de ~2 mil atendidos por resultado realizado e usuários únicos.",
+      "Identificar quais atividades explicam a expansão de +29,0% do PIB em 2023.",
+      "Demonstrar continuidade, cobertura e integração da Sala à rede de inovação.",
+      "Cruzar CNAE/agropecuária com os cadastros da Sala."
+    ],
+    fontes: [
+      "Prefeitura de Sooretama. Sala do Empreendedor conquista Selo Prata do Sebrae/ES, 2 dez. 2025.",
+      "IBGE; IBGE/IJSN; RAIS 2025/MTE (data-br); Mapa de Empresas / Dados no Mapa."
+    ]
+  }
+};
+
+/* Ordem canônica dos municípios (mesma do relatório) */
+const ORDEM = ["aracruz","ibiraçu","joão neiva","linhares","rio bananal","sooretama"];
+
+/* ============================================================ */
+const fmtInt = n => (n == null ? "—" : n.toLocaleString("pt-BR"));
+const fmtDec = (n, d=1) => (n == null ? "—" : n.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d}));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const ABAS = [
+  { id:"visao",       rotulo:"Visão geral" },
+  { id:"populacao",   rotulo:"População" },
+  { id:"pib",         rotulo:"PIB" },
+  { id:"empresas",    rotulo:"Empresas" },
+  { id:"emprego",     rotulo:"Emprego" },
+  { id:"perfil",      rotulo:"Comparativo" },
+  { id:"ecossistema", rotulo:"Ecossistema" },
+  { id:"potencial",   rotulo:"Potencial" },
+  { id:"desafios",    rotulo:"Desafios" },
+  { id:"fontes",      rotulo:"Fontes" }
+];
+
+const estado = { regiao:"microrregiao", aba:"visao" };
+
+function d(reg){ return DADOS[reg]; }
+function ehMicro(reg){ return reg === "microrregiao"; }
+
+/* ---------- componentes ---------- */
+function kpi(rotulo, valor, nota, dourado){
+  return `<div class="kpi${dourado?" dourado":""}">
+    <div class="rotulo">${esc(rotulo)}</div>
+    <div class="valor">${valor}</div>
+    ${nota?`<div class="nota">${esc(nota)}</div>`:""}
+  </div>`;
+}
+
+function tabelaComparativa(colunas, extrair, rodape, legenda){
+  let head = "<tr>" + colunas.map(c => `<th${c.num?' class="num"':''} scope="col">${esc(c.rotulo)}</th>`).join("") + "</tr>";
+  let body = ORDEM.map(k => {
+    const m = DADOS[k];
+    const sel = k === estado.regiao;
+    const vals = extrair(m, null, k);
+    return `<tr${sel?' class="sel"':''}>` + colunas.map((c,i) => {
+      const v = Array.isArray(vals) ? vals[i] : vals;
+      return `<td${c.num?' class="num"':''}${i===0?' scope="row"':''}>${v}${sel&&i===0?' <span class="sr-only">(região selecionada)</span>':''}</td>`;
+    }).join("") + "</tr>";
+  }).join("");
+  return `<div class="tabela-wrap" tabindex="0" role="region" aria-label="${esc(legenda||"Tabela comparativa")} — deslize horizontalmente se necessário"><table>
+    ${legenda?`<caption>${esc(legenda)}</caption>`:""}
+    <thead>${head}</thead>
+    <tbody>${body}</tbody>
+    ${rodape?`<tfoot>${rodape}</tfoot>`:""}
+  </table></div>`;
+}
+
+/* ---------- abas ---------- */
+const RENDER = {};
+
+RENDER.visao = (reg) => {
+  const m = d(reg);
+  const micro = ehMicro(reg);
+  const pibNota = micro ? "Soma dos seis municípios" : (m.pib.participacao !== "—" ? m.pib.participacao : "PIB 2023 (R$ correntes)");
+  return `
+  <div class="grid k4">
+    ${kpi("População estimada 2026", fmtInt(m.populacao.estimativa2026), micro?"Soma das 6 estimativas municipais":"IBGE · ref. 1º jul. 2026")}
+    ${kpi("PIB 2023", m.pib.texto, pibNota)}
+    ${kpi("Vínculos formais (RAIS 2025)", m.rais.vinculos==null ? "—" : fmtInt(m.rais.vinculos), m.rais.vinculos==null ? "Total regional não consolidado no relatório" : (reg==="joão neiva"||reg==="linhares" ? "Valor indicativo · ver divergência" : "31/12/2025 · painel secundário"))}
+    ${kpi("Aberturas de CNPJ em 2025", fmtInt(m.cnpj.abertas), micro?"Total dos seis municípios":"Saldo 2023–2025: "+fmtInt(m.cnpj.saldo), true)}
+  </div>
+
+  <div class="divisor"></div>
+
+  <div class="duas-col">
+    <div class="card">
+      <h2>Leitura diagnóstica</h2>
+      <p>${esc(m.leitura)}</p>
+      ${micro ? `<div class="nota-metodologica"><strong>Ressalva:</strong> o relatório é um diagnóstico documental preliminar, não uma avaliação de impacto. “Não identificado na busca documental” não significa inexistência de iniciativas.</div>` : ""}
+    </div>
+    <div class="card">
+      <h2>Potencial em uma frase</h2>
+      <p><strong>${esc(m.potencial.vetor)}</strong></p>
+      <div class="chips">
+        ${m.potencial.temas.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}
+      </div>
+      <h3>Condição para converter em resultado</h3>
+      <p class="sub">${esc(m.potencial.condicao)}</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1rem">
+    <h2>Ação recomendada para o Gênesis</h2>
+    <div class="acao">${esc(m.acao)}</div>
+    ${m.status ? `<p class="fonte">Nível de evidência documental: ${badge(m.status)}</p>` : ""}
+  </div>`;
+};
+
+function badge(s){
+  const map = { confirmado:["confirmado","Estrutura confirmada"], parcial:["parcial","Evidência parcial"], lacuna:["lacuna","Lacuna de evidência"] };
+  const [cls,txt] = map[s] || map.parcial;
+  return `<span class="badge-status ${cls}">${txt}</span>`;
+}
+
+RENDER.populacao = (reg) => {
+  const m = d(reg);
+  const micro = ehMicro(reg);
+  return `
+  ${!micro ? `
+  <div class="grid k3">
+    ${kpi("Censo 2022", fmtInt(m.populacao.censo2022), "Contagem censitária")}
+    ${kpi("Estimativa 2026", fmtInt(m.populacao.estimativa2026), "IBGE · ref. 1º jul. 2026")}
+    ${kpi("Variação 2022–2026", m.populacao.variacao, "Calculada entre os dois valores publicados", true)}
+  </div>
+  <div class="divisor"></div>` : ""}
+
+  <div class="card">
+    <h2>Dados populacionais dos municípios</h2>
+    <p class="sub">Censo 2022 e Estimativa IBGE 2026.</p>
+    ${tabelaComparativa(
+      [ {rotulo:"Município"}, {rotulo:"Censo 2022",num:true}, {rotulo:"Estimativa 2026",num:true}, {rotulo:"Variação",num:true} ],
+      (mm) => [ `<strong>${esc(mm.nome)}</strong>`, fmtInt(mm.populacao.censo2022), fmtInt(mm.populacao.estimativa2026), mm.populacao.variacao ],
+      `<tr><td>Total dos seis municípios</td><td class="num">${fmtInt(333129)}</td><td class="num">${fmtInt(365821)}</td><td class="num">9,8%</td></tr>`,
+      "Tabela 1 — Dados populacionais"
+    )}
+    <p class="fonte">Fonte: IBGE; variação calculada entre os dois valores publicados. Estimativa 2026 com referência em 1º de julho.</p>
+    <div class="nota-metodologica"><strong>Nota:</strong> o total de 2026 é a soma das seis estimativas municipais, não uma contagem censitária. Para análises estruturais, manter também o Censo 2022.</div>
+  </div>`;
+};
+
+RENDER.pib = (reg) => {
+  const m = d(reg);
+  const micro = ehMicro(reg);
+  return `
+  ${!micro ? `
+  <div class="grid k3">
+    ${kpi("PIB 2023", m.pib.texto, "R$ correntes")}
+    ${kpi("Participação no PIB estadual", m.pib.participacao, "IBGE/IJSN")}
+    ${kpi("Crescimento registrado", m.pib.crescimento || "—", "Conforme fonte citada", true)}
+  </div>
+  <div class="divisor"></div>` : `
+  <div class="grid k3">
+    ${kpi("PIB 2023 agregado", m.pib.texto, "Soma dos seis municípios")}
+    ${kpi("Municípios", "6", "Aracruz, Ibiraçu, João Neiva, Linhares, Rio Bananal e Sooretama")}
+    ${kpi("Maior PIB", "Linhares", "R$ 10,01 bi · 49,1% do total regional", true)}
+  </div>
+  <div class="divisor"></div>`}
+
+  <div class="card">
+    <h2>PIB dos municípios — base 2023</h2>
+    ${tabelaComparativa(
+      [ {rotulo:"Município"}, {rotulo:"PIB 2023 (R$ mi)",num:true}, {rotulo:"Destaque disponível"} ],
+      (mm) => [ `<strong>${esc(mm.nome)}</strong>`, fmtDec(mm.pib.valorMi), esc(mm.pib.destaque) ],
+      `<tr><td>Total microrregional</td><td class="num">${fmtDec(20414.4)}</td><td>Soma dos seis municípios</td></tr>`,
+      "Tabela 2 — PIB municipal"
+    )}
+    <p class="fonte">Fonte: IBGE/IJSN (SIDRA/IBGE, tabela 5938; base atualizada em 19 dez. 2025).</p>
+    <div class="nota-metodologica"><strong>Atenção:</strong> a edição 2023 não traz a abertura setorial tradicional e tem ressalvas de comparabilidade. O agregado de ~R$ 20,41 bi é soma de valores a preços correntes, não medida de renda domiciliar ou bem-estar.</div>
+  </div>`;
+};
+
+RENDER.empresas = (reg) => {
+  const m = d(reg);
+  const micro = ehMicro(reg);
+  return `
+  ${!micro ? `
+  <div class="grid k4">
+    ${kpi("Abertas em 2025", fmtInt(m.cnpj.abertas), "Ano civil de 2025")}
+    ${kpi("Fechadas em 2025", fmtInt(m.cnpj.fechadas), "Ano civil de 2025")}
+    ${kpi("Saldo líquido 2023–2025", "+"+fmtInt(m.cnpj.saldo), "Aberturas menos baixas no período", true)}
+    ${kpi("Razão abertura/baixa", fmtDec(m.cnpj.razao,2), "2025")}
+  </div>
+  <div class="divisor"></div>` : `
+  <div class="grid k4">
+    ${kpi("Abertas em 2025", fmtInt(m.cnpj.abertas), "Total dos seis")}
+    ${kpi("Fechadas em 2025", fmtInt(m.cnpj.fechadas), "Total dos seis")}
+    ${kpi("Saldo líquido 2023–2025", "+"+fmtInt(m.cnpj.saldo), "Aberturas menos baixas", true)}
+    ${kpi("Variação do saldo", "—", "Percentuais arredondados na fonte")}
+  </div>
+  <div class="divisor"></div>`}
+
+  <div class="card">
+    <h2>Aberturas e baixas de CNPJ</h2>
+    ${tabelaComparativa(
+      [ {rotulo:"Município"}, {rotulo:"Abertas 2025",num:true}, {rotulo:"Fechadas 2025",num:true}, {rotulo:"Saldo 2023–2025",num:true}, {rotulo:"Variação 2023–2025",num:true} ],
+      (mm) => [ `<strong>${esc(mm.nome)}</strong>`, fmtInt(mm.cnpj.abertas), fmtInt(mm.cnpj.fechadas), "+"+fmtInt(mm.cnpj.saldo), mm.cnpj.variacao ],
+      `<tr><td>Total dos seis</td><td class="num">${fmtInt(9050)}</td><td class="num">${fmtInt(5239)}</td><td class="num">+${fmtInt(7469)}</td><td class="num">—</td></tr>`,
+      "Tabela 3 — Dinâmica de CNPJ"
+    )}
+    <p class="fonte">Fonte: MEMP, Mapa de Empresas; tabulação municipal em Dados no Mapa (NanoIris), cadastro oficial de setembro de 2026.</p>
+    <div class="nota-metodologica"><strong>Interpretação:</strong> os dados descrevem formalização e dinâmica cadastral — não demonstram sobrevivência, faturamento, geração de empregos, inovação ou efeito do Gênesis. O saldo não equivale ao total de CNPJs ativos. A série não traz, nesta versão, a abertura anual separada de 2023 e 2024.</div>
+  </div>`;
+};
+
+RENDER.emprego = (reg) => {
+  const m = d(reg);
+  const micro = ehMicro(reg);
+  return `
+  ${!micro ? `
+  <div class="grid k3">
+    ${kpi("Vínculos ativos em 31/12/2025", fmtInt(m.rais.vinculos), "RAIS 2025/MTE")}
+    ${kpi("Vínculos por 100 hab.", m.perfil.vinculos100, "Razão indicativa (pop. 2026)", true)}
+    ${kpi("Fonte", "Painel secundário", "Sujeito a conferência na base oficial")}
+  </div>
+  <div class="divisor"></div>` : `
+  <div class="card" style="margin-bottom:1rem">
+    <h2>Total regional não consolidado</h2>
+    <p>${esc(m.rais.obs)}</p>
+    <div class="nota-metodologica"><strong>Referência de conferência:</strong> o IJSN reportou 101.993 vínculos formais na Região Rio Doce em 2023, em sua regionalização estadual. A distribuição municipal e a compatibilidade do recorte devem ser verificadas antes de comparar com a série municipal.</div>
+  </div>`}
+
+  <div class="card">
+    <h2>Vínculos formais ativos por município</h2>
+    ${tabelaComparativa(
+      [ {rotulo:"Município"}, {rotulo:"Vínculos em 31/12/2025",num:true}, {rotulo:"Observação metodológica"} ],
+      (mm) => [ `<strong>${esc(mm.nome)}</strong>`, (mm.rais.vinculos==null?"—":fmtInt(mm.rais.vinculos)), esc(mm.rais.obs) ],
+      null,
+      "Tabela 4 — Emprego formal (RAIS 2025)"
+    )}
+    <p class="fonte">Fonte: RAIS 2025/MTE, vínculos ativos em 31/12, conforme painéis municipais secundários (MINDATA; Dados no Mapa/data-br). Consulta em 26 nov. 2026.</p>
+    <div class="nota-metodologica"><strong>Divergências:</strong> João Neiva (3.769 × 3.807) e Linhares (56.851 × 57.257). Por isso os números são indicativos e o relatório não calcula total regional nem variação anual a partir deles. A RAIS mede estoque; o Novo Caged mede movimentações mensais — não devem ser somados nem comparados como a mesma série.</div>
+  </div>`;
+};
+
+/* -------- comparativo -------- */
+function valorIndicador(k, campo){
+  const m = DADOS[k];
+  if (campo === "populacao") return m.populacao.estimativa2026;
+  if (campo === "pib") return m.pib.valorMi;
+  if (campo === "cnpj") return m.cnpj.abertas;
+  if (campo === "rais") return m.rais.vinculos;
+  return 0;
+}
+function posicao(k, campo){
+  const arr = ORDEM.map(x => ({ k:x, v:valorIndicador(x,campo) })).sort((a,b) => b.v - a.v);
+  return arr.findIndex(x => x.k === k) + 1;
+}
+function barrasComparativas(titulo, campo, fmt, nota){
+  const vals = ORDEM.map(k => ({ k:k, nome:DADOS[k].nome, v:valorIndicador(k,campo) }));
+  const max = Math.max.apply(null, vals.map(x => x.v));
+  return `<div class="card">
+    <h3 style="margin-top:0">${esc(titulo)}</h3>
+    <div class="barras">
+      ${vals.map(x => `<div class="bar-row${x.k===estado.regiao?' sel':''}">
+        <span class="nome">${esc(x.nome)}</span>
+        <span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width:${(x.v/max*100).toFixed(1)}%"></span></span>
+        <span class="val">${fmt(x.v)}</span>
+      </div>`).join("")}
+    </div>
+    <p class="fonte">${esc(nota)}</p>
+  </div>`;
+}
+
+RENDER.perfil = (reg) => {
+  const m = d(reg);
+  const micro = ehMicro(reg);
+  const nome = micro ? "a microrregião" : esc(m.nome);
+  return `
+  ${!micro ? `<div class="card" style="margin-bottom:1rem">
+    <h2>Como ${nome} se posiciona entre os seis</h2>
+    <div class="chips" style="gap:.5rem">
+      <span class="posicao">População: ${posicao(reg,"populacao")}º de 6</span>
+      <span class="posicao">PIB: ${posicao(reg,"pib")}º de 6</span>
+      <span class="posicao">Aberturas de CNPJ: ${posicao(reg,"cnpj")}º de 6</span>
+      <span class="posicao">Vínculos formais: ${posicao(reg,"rais")}º de 6</span>
+    </div>
+    <p class="fonte">Posição pelo valor absoluto do indicador — não é ranking de qualidade do ecossistema.</p>
+    <ul class="lista" style="margin-top:.6rem">
+      <li><strong>Participação populacional:</strong> ${m.perfil.partPop} do total dos seis municípios.</li>
+      <li><strong>Participação no PIB:</strong> ${m.perfil.partPib} do PIB somado.</li>
+      <li><strong>PIB por habitante indicativo:</strong> ${m.perfil.pibHab}.</li>
+      <li><strong>Densidade de emprego formal:</strong> ${m.perfil.vinculos100} vínculos por 100 habitantes.</li>
+      <li><strong>Dinamismo cadastral:</strong> ${m.perfil.aberturas1000} aberturas por mil habitantes e razão ${m.perfil.razao} abertura/baixa em 2025.</li>
+    </ul>
+  </div>` : `<div class="card" style="margin-bottom:1rem">
+    <h2>Comparativo entre os seis municípios</h2>
+    <p class="sub">As barras destacam em âmbar o município selecionado no dropdown. Na visão da microrregião, nenhum é destacado.</p>
+  </div>`}
+
+  <div class="grid duplo">
+    ${barrasComparativas("População estimada 2026", "populacao", fmtInt, "IBGE, ref. 1º jul. 2026.")}
+    ${barrasComparativas("PIB 2023 (R$ milhões)", "pib", v => fmtDec(v), "IBGE/IJSN, SIDRA tabela 5938.")}
+    ${barrasComparativas("Aberturas de CNPJ em 2025", "cnpj", fmtInt, "MEMP / Dados no Mapa (NanoIris), cadastro set./2026.")}
+    ${barrasComparativas("Vínculos formais em 31/12/2025", "rais", fmtInt, "RAIS 2025/MTE via painéis secundários. João Neiva e Linhares têm divergência entre painéis.")}
+  </div>
+
+  <div class="card" style="margin-top:1rem">
+    <h2>Cruzamento de indicadores relativos</h2>
+    <p class="sub">PIB 2023 e vínculos de 2025 em relação à população estimada de 2026 — razões indicativas, não taxas demográficas ou fiscais exatas.</p>
+    ${tabelaComparativa(
+      [ {rotulo:"Município"}, {rotulo:"Part. pop. 2026",num:true}, {rotulo:"Part. PIB 2023",num:true}, {rotulo:"PIB/hab.",num:true}, {rotulo:"Vínculos/100 hab.",num:true}, {rotulo:"Aberturas/1.000 hab.",num:true}, {rotulo:"Abert./baixa 2025",num:true} ],
+      (mm) => [ `<strong>${esc(mm.nome)}</strong>`, mm.perfil.partPop, mm.perfil.partPib, mm.perfil.pibHab, mm.perfil.vinculos100, mm.perfil.aberturas1000, mm.perfil.razao ],
+      null,
+      "Tabela 5 — Indicadores relativos por município"
+    )}
+    <p class="fonte">Fonte: elaborado pelo autor a partir de IBGE (Censo 2022 e Estimativa 2026), IBGE/IJSN (PIB 2023), RAIS 2025/MTE e Mapa de Empresas (2025). *João Neiva e Linhares usam o primeiro valor indicativo (3.769 e 56.851 vínculos).</p>
+    <div class="nota-metodologica"><strong>Como ler:</strong> o cruzamento revela três dinâmicas — concentração urbana/industrial em Linhares e Aracruz; expansão cadastral acelerada em Sooretama (razão 1,95 e +25%); e menor formalização relativa em Rio Bananal (14,8 vínculos/100 hab. e 13,5 aberturas/1.000 hab.), que sugere maior peso rural, familiar ou informal — a investigar em campo.</div>
+  </div>`;
+};
+
+RENDER.ecossistema = (reg) => {
+  const m = d(reg);
+  const micro = ehMicro(reg);
+  if (micro) {
+    return `
+    <div class="card">
+      <h2>Camadas do ecossistema — evidência documental inicial</h2>
+      <div class="tabela-wrap" style="margin-top:.6rem">
+        <table>
+          <thead><tr><th scope="col">Camada</th><th scope="col">Evidência documental inicial</th><th scope="col">Pergunta a fechar em campo</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Conhecimento e talentos</strong></td><td>Ifes em Linhares e Aracruz; Faceli em Linhares; oferta de educação profissional e superior.</td><td>Que cursos, laboratórios, competências e egressos se conectam a desafios produtivos?</td></tr>
+            <tr><td><strong>Incubação e inovação</strong></td><td>Núcleos incubadores do Ifes em Linhares e Aracruz, vinculados à Agifes; pré-incubação e incubação.</td><td>Quantos empreendimentos ativos, graduados e atendidos? Quais serviços e municípios alcançados?</td></tr>
+            <tr><td><strong>Apoio empresarial</strong></td><td>Salas do Empreendedor em Aracruz, Ibiraçu, João Neiva e Sooretama; apoio Sebrae e Nossocrédito em algumas ações.</td><td>Catálogo atual, usuários únicos, encaminhamentos, crédito e cobertura territorial.</td></tr>
+            <tr><td><strong>Governança e articulação</strong></td><td>InovaLinhares e Comitê Municipal de Desenvolvimento Econômico; parceria local do Gênesis com prefeitura e Ifes.</td><td>Há instância microrregional? Quem decide, participa e acompanha ações conjuntas?</td></tr>
+            <tr><td><strong>Empreendimentos e mercado</strong></td><td>Atividade industrial, de serviços, comércio e produção rural; Gênesis seleciona e capacita propostas.</td><td>Quantas startups e negócios inovadores existem? Que problemas são prioritários?</td></tr>
+            <tr><td><strong>Fomento e crédito</strong></td><td>FAPES/Gênesis, Nossocrédito, Sebrae e instituições financeiras em ações municipais.</td><td>Quais valores, instrumentos, critérios e resultados por município?</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fonte">Quadro 1 — Evidências das camadas do ecossistema. Fonte: elaborado pelo autor.</p>
+      <div class="aviso-geral"><strong>Assimetria:</strong> ambientes formalizados de incubação e governança concentram-se em Linhares e Aracruz; Ibiraçu, João Neiva e Sooretama têm portas de entrada municipais; Rio Bananal demanda verificação primária em campo.</div>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <h2>Atores por município</h2>
+      <div class="grid k2">
+        ${ORDEM.map(k => {
+          const mm = DADOS[k];
+          const nomes = mm.atores.length
+            ? mm.atores.map(a=>esc(a.nome)).join(" · ")
+            : "Nenhum ator identificado nominalmente na busca documental.";
+          return `<div class="ator"><strong>${esc(mm.nome)} ${badge(mm.status)}</strong><span>${nomes}</span></div>`;
+        }).join("")}
+      </div>
+      <p class="fonte">Somente organizações, programas e iniciativas citados nominalmente no Relatório 2. Nenhum ator foi incluído por pesquisa externa.</p>
+    </div>`;
+  }
+  return `
+  <div class="grid k2">
+    <div class="card">
+      <h2>Atores e ambientes documentados</h2>
+      ${m.atores.length
+        ? m.atores.map(a=>`<div class="ator"><strong>${esc(a.nome)}</strong><span>${esc(a.desc)}</span></div>`).join("")
+        : `<div class="nota-metodologica"><strong>Nenhum ator identificado nominalmente.</strong> A varredura documental do Relatório 2 não localizou informação pública suficiente para caracterizar a oferta local de incubação, Sala do Empreendedor, programa municipal contínuo ou instância de governança de inovação. Isso é lacuna de evidência, não conclusão de inexistência.</div>`}
+      <p class="fonte">Somente organizações, programas e iniciativas citados nominalmente no Relatório 2. Nenhum ator foi incluído por pesquisa externa.</p>
+    </div>
+    <div class="card">
+      <h2>Setores econômicos</h2>
+      <p>${esc(m.setores)}</p>
+      <h3>Leitura preliminar</h3>
+      <p class="sub">${esc(m.leitura)}</p>
+      <h3>Lacuna a fechar</h3>
+      <p class="sub">${esc(m.lacuna)}</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:1rem">
+    <h2>Ação recomendada</h2>
+    <div class="acao">${esc(m.acao)}</div>
+  </div>`;
+};
+
+RENDER.potencial = (reg) => {
+  const m = d(reg);
+  const micro = ehMicro(reg);
+  return `
+  <div class="card">
+    <h2>Vetor principal de potencial</h2>
+    <p>${esc(m.potencial.vetor)}</p>
+    <h3>Frentes e temas com maior aderência</h3>
+    <div class="chips">${m.potencial.temas.map(t=>`<span class="chip verde">${esc(t)}</span>`).join("")}</div>
+    <h3>Condição para converter em resultado</h3>
+    <p class="sub">${esc(m.potencial.condicao)}</p>
+    <p class="fonte">Base: Quadro 4 — Potencial do ecossistema na microrregião e em cada município (leitura preliminar).</p>
+  </div>
+
+  <div class="card" style="margin-top:1rem">
+    <h2>Eixos de oportunidade a investigar</h2>
+    <div class="tabela-wrap" style="margin-top:.5rem">
+      <table>
+        <thead><tr><th scope="col">Eixo</th><th scope="col">Desafios de inovação a testar</th><th scope="col">Municípios a mobilizar</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Indústria, celulose, portos e logística</strong></td><td>Automação, manutenção, produtividade, segurança, rastreabilidade, eficiência energética e redução de resíduos.</td><td>Aracruz e Linhares; fornecedores dos demais.</td></tr>
+          <tr><td><strong>Agricultura e agroindústria</strong></td><td>Tecnologia de produção, processamento, qualidade, perdas, rastreabilidade, canais digitais e agregação de valor.</td><td>Todos os seis, com prioridade definida após dados e entrevistas.</td></tr>
+          <tr><td><strong>Micro e pequenos negócios e serviços</strong></td><td>Digitalização, gestão, acesso a mercado, crédito, formalização, inovação de serviços e compras públicas.</td><td>Todos; via Salas do Empreendedor e pontos focais.</td></tr>
+          <tr><td><strong>Serviços públicos e cidades</strong></td><td>Dados, interoperabilidade, eficiência de processos, atendimento e soluções para desafios municipais.</td><td>Linhares como caso/piloto (se validado); desafios comuns e replicáveis.</td></tr>
+          <tr><td><strong>Sustentabilidade e impacto socioeconômico</strong></td><td>Economia circular, eficiência no uso de recursos, soluções ambientais e inclusão produtiva.</td><td>Todos; validar problemas e beneficiários com organizações locais.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fonte">Quadro 5 — Eixos de oportunidade. Fonte: elaborado pelo autor.</p>
+    ${micro ? `<div class="nota-metodologica"><strong>Ressalva:</strong> as oportunidades setoriais são hipóteses para validação, não prioridades já demonstradas.</div>` : ""}
+  </div>`;
+};
+
+RENDER.desafios = (reg) => {
+  const m = d(reg);
+  const micro = ehMicro(reg);
+  return `
+  <div class="card">
+    <h2>${micro ? "Desafios e lacunas da microrregião" : "Desafios e lacunas — "+esc(m.nome)}</h2>
+    <ul class="lista">
+      ${m.desafios.map(x=>`<li>${esc(x)}</li>`).join("")}
+    </ul>
+  </div>
+  ${!micro ? `<div class="card" style="margin-top:1rem">
+    <h2>Lacuna crítica a fechar</h2>
+    <p>${esc(m.lacuna)}</p>
+    <h3>Ação recomendada</h3>
+    <div class="acao">${esc(m.acao)}</div>
+  </div>` : `
+  <div class="card" style="margin-top:1rem">
+    <h2>Prioridade operacional</h2>
+    <div class="acao">${esc(m.acao)}</div>
+    <div class="nota-metodologica"><strong>Regra de leitura:</strong> nenhuma lacuna documental deve ser interpretada como ausência de iniciativas. Aberturas de CNPJ não são medida de inovação nem efeito causal do Gênesis.</div>
+  </div>
+  <div class="card" style="margin-top:1rem">
+    <h2>Linha de base — indicadores mínimos</h2>
+    <div class="tabela-wrap" style="margin-top:.5rem">
+      <table>
+        <thead><tr><th scope="col">Dimensão</th><th scope="col">Indicador / definição mínima</th><th scope="col">Fonte e regra de contagem</th></tr></thead>
+        <tbody>
+          <tr><td>Cobertura</td><td>Atores identificados e validados por município e categoria.</td><td>Cadastro; unidade = organização ativa validada; deduplicar CNPJ/nome.</td></tr>
+          <tr><td>Serviços de apoio</td><td>Tipos de serviço ativos, frequência, equipe e recursos.</td><td>Entrevista e documentos; registrar status e evidência.</td></tr>
+          <tr><td>Alcance</td><td>Empreendedores e negócios únicos atendidos no período.</td><td>Registros administrativos com deduplicação; apresentar também nº de atendimentos.</td></tr>
+          <tr><td>Articulação</td><td>Parcerias e encaminhamentos ativos entre organizações.</td><td>Pergunta relacional + confirmação bilateral.</td></tr>
+          <tr><td>Inovação</td><td>Protótipos testados, produtos/processos novos, PI e adoção.</td><td>Documentos, empresas e entrevistas; evidência de teste/uso.</td></tr>
+          <tr><td>Fomento</td><td>Propostas submetidas/aprovadas e valores de crédito, apoio ou subvenção.</td><td>FAPES, Nossocrédito, bancos; valor aprovado separado do executado.</td></tr>
+          <tr><td>Inclusão territorial</td><td>Participação por município, gênero, faixa etária, rural/urbano e perfil social.</td><td>Questionário e cadastro, com consentimento e proteção de dados.</td></tr>
+          <tr><td>Gênesis</td><td>Exposição às ações, atividades acessadas, entregas e contribuição percebida.</td><td>Lista de presença, registros de mentoria e acompanhamento.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fonte">Quadro 8 — Indicadores mínimos para uma linha de base repetível.</p>
+  </div>`}`;
+};
+
+RENDER.fontes = (reg) => {
+  const m = d(reg);
+  return `
+  <div class="card">
+    <h2>Fontes consultadas</h2>
+    ${!ehMicro(reg) ? `<h3>${esc(m.nome)}</h3><ul class="lista">${m.fontes.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+    <h3>Base comum</h3>
+    <ul class="lista">
+      <li>FAPES. Edital nº 11/2026 — Programa Gênesis. 2ª alteração, 6 nov. 2026.</li>
+      <li>IBGE. Estimativas da população residente (referência 1º jul. 2026; publicação no DOU em 28 ago. 2026).</li>
+      <li>IBGE/IJSN. Produto Interno Bruto dos Municípios do Espírito Santo, 2022 e 2023 (base atualizada em 19 dez. 2025; SIDRA, tabela 5938).</li>
+      <li>MTE. RAIS 2025 e Novo Caged.</li>
+      <li>MEMP. Mapa de Empresas; tabulação Dados no Mapa (NanoIris), cadastro oficial de setembro de 2026.</li>
+      <li>IJSN. Características do Emprego Formal no Espírito Santo — RAIS 2025.</li>
+      <li>Sebrae. Observatório Setorial Territorial Brasil.</li>
+    </ul>
+    <h3>Documento-base</h3>
+    <p>Relatório 2 Preliminar — Estudo de Diagnóstico Aplicado, Gênesis Rio Doce 2026 (Entrega 1), Linhares–ES, 2026.</p>
+    <div class="nota-metodologica"><strong>Limites:</strong> diagnóstico documental preliminar, não avaliação de impacto. “Não identificado na busca documental” não significa inexistência. Dados de 2025 e saldo 2023–2025 são extração preliminar sujeita a conferência.</div>
+  </div>`;
+};
+
+/* ---------- render ---------- */
+function renderTabs(){
+  const box = document.getElementById("tabs");
+  box.innerHTML = ABAS.map(a =>
+    `<button type="button" role="tab" id="tab-${a.id}" aria-controls="painel" aria-selected="${a.id===estado.aba}" tabindex="${a.id===estado.aba?0:-1}" data-aba="${a.id}">${esc(a.rotulo)}</button>`
+  ).join("");
+  box.querySelectorAll("button").forEach(b => {
+    b.addEventListener("click", () => {
+      estado.aba = b.dataset.aba;
+      renderTabs(); renderPainel(); renderResumo();
+    });
+    b.addEventListener("keydown", e => {
+      const i = ABAS.findIndex(a => a.id === estado.aba);
+      let ni = null;
+      if (e.key === "ArrowRight") ni = (i+1) % ABAS.length;
+      if (e.key === "ArrowLeft") ni = (i-1+ABAS.length) % ABAS.length;
+      if (e.key === "Home") ni = 0;
+      if (e.key === "End") ni = ABAS.length-1;
+      if (ni !== null){ e.preventDefault(); estado.aba = ABAS[ni].id; renderTabs(); renderPainel(); renderResumo(); document.getElementById("tab-"+estado.aba).focus(); }
+    });
+  });
+}
+
+function renderPainel(){
+  const m = d(estado.regiao);
+  const html = (RENDER[estado.aba] || RENDER.visao)(estado.regiao);
+  document.getElementById("painel").innerHTML = html;
+  document.getElementById("painel").setAttribute("aria-label", "Aba " + (ABAS.find(a=>a.id===estado.aba)||{}).rotulo + " — " + m.nome);
+}
+
+function renderResumo(){
+  const m = d(estado.regiao);
+  const micro = ehMicro(estado.regiao);
+  document.getElementById("resumo-topo").innerHTML = `
+    <div><span style="color:#8fa6ba">População 2026</span><strong>${fmtInt(m.populacao.estimativa2026)}</strong></div>
+    <div><span style="color:#8fa6ba">PIB 2023</span><strong>${m.pib.texto}</strong></div>
+    <div><span style="color:#8fa6ba">Aberturas CNPJ 2025</span><strong>${fmtInt(m.cnpj.abertas)}</strong></div>
+    ${!micro ? `<div><span style="color:#8fa6ba">Abert./baixa</span><strong>${fmtDec(m.cnpj.razao,2)}</strong></div>` : ""}
+  `;
+}
+
+document.getElementById("regiao").addEventListener("change", e => {
+  estado.regiao = e.target.value;
+  renderResumo(); renderPainel();
+});
+
+/* init */
+renderTabs();
+renderResumo();
+renderPainel();
+</script>
+</body>
+</html>
