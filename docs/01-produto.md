@@ -745,3 +745,45 @@ Permitir que o dono avalie **aparência, organização e utilidade** antes de ev
 - A lista de atores é **transcrição nominal** do relatório. Não haverá enriquecimento externo sem aprovação e registro de fonte.
 - Comparativo usa **valor absoluto** e posição; o rótulo diz explicitamente que não é ranking de qualidade do ecossistema.
 - Correções de bug [VERIFICADO]: barras com largura (span inline) e Tabela 5 repetindo valores em cada célula. Testado em Chromium: 24 barras, 7 células por linha, 7 regiões × 10 abas sem erro.
+
+---
+
+# Rodada 4 — Diagnóstico preliminar (primário × secundário)
+
+**Decisão do dono (alinhada com a direção):** as respostas dos questionários passam a ser a **fonte primária** do projeto. O site deve cruzar esses dados com as bases secundárias já publicadas (IBGE, PIB, CNPJ, RAIS e atores documentados) em uma aba própria: **"Diagnóstico preliminar"**.
+
+## O que a aba entrega
+
+1. **Status da coleta primária:** respostas válidas por instrumento, municípios com coleta, entrevistas e cruzamentos ativos.
+2. **Cobertura por município:** A/B/C/D com metas do relatório (B: 10 por município; D: 4–6).
+3. **Matriz de cruzamento:** dimensão primária × perguntas × base secundária × o que revela × indicador.
+4. **Indicadores do diagnóstico:** seis indicadores com valor "—" até haver coleta; nenhum valor é estimado.
+5. **Regras de leitura:** amostra intencional, NS/NA não viram neutro, divergência é achado, sem inferência causal, agregação/consentimento e rastreabilidade.
+
+## Cruzamentos definidos
+
+| Dimensão primária | Perguntas | Base secundária | Indicador |
+|---|---|---|---|
+| Percepção institucional | A17–A26 | Quadro 2 / camadas | % concordância por dimensão |
+| Rede de atores | A13, D02 | Lista nominal do site | Atores citados fora do cadastro |
+| Oferta de serviços | A07, A10, A12 | CNPJ, PIB, RAIS, setores | % de cobertura setorial |
+| Necessidades dos negócios | B05, B07, B08, B11, B12 | Salas/incubadoras, RAIS, CNPJ | % "não sei onde buscar apoio" |
+| Jornada no Gênesis | C03–C09 | Potencial (Quadro 4) | % que avançou de estágio |
+| Lacunas declaradas | A27, A28, B07, B13, D05–D09 | Seção 7 / Quadro 2 | % de convergência de lacunas |
+
+## Regras de produto
+
+- Nenhum indicador primário é publicado sem **n por município** e sem data de referência.
+- **NS/NA** são reportados separadamente; não entram como nota neutra.
+- Divergência entre percepção e dado secundário é **achado**, não erro.
+- O cruzamento **não** atribui causalidade ao Gênesis.
+- A aba fica em estado "aguardando coleta" até existirem respostas válidas; não usar dados de teste.
+
+## Critérios de aceite
+
+| História | Dado / Quando / Então |
+|---|---|
+| Abrir a aba | **Dado** qualquer região, **quando** o usuário abre "Diagnóstico preliminar", **então** vê status da coleta, matriz e indicadores |
+| Sem dados | **Dado** que não há respostas válidas, **quando** a aba abre, **então** mostra "aguardando coleta" e nenhum número inventado |
+| Com dados | **Dado** respostas validadas, **quando** a coleta é consolidada, **então** cada indicador mostra valor, n e fonte primária |
+| Fidelidade | **Dado** um cruzamento, **quando** exibido, **então** pergunta e base secundária estão explícitas |

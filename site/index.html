@@ -52,7 +52,7 @@
   /* Tabs */
   .tabs-wrap{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(15,23,42,.05)}
   .tabs{display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:thin;padding:.35rem 0}
-  .tabs button{flex:0 0 auto;background:none;border:none;border-bottom:3px solid transparent;padding:.75rem .68rem;font:inherit;font-size:.88rem;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .tabs button{flex:0 0 auto;background:none;border:none;border-bottom:3px solid transparent;padding:.75rem .64rem;font:inherit;font-size:.88rem;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
   .tabs button:hover{color:var(--accent-2);background:#f8fafc}
   .tabs button[aria-selected="true"]{color:var(--accent-2);border-bottom-color:var(--accent)}
 
@@ -134,6 +134,7 @@
   .badge-status.confirmado{background:#ecfdf5;color:#047857}
   .badge-status.parcial{background:#fffbeb;color:#b45309}
   .badge-status.lacuna{background:#fef2f2;color:#b91c1c}
+  .badge-status.pendente{background:#f1f5f9;color:#475569}
 
   footer.rodape{background:#0b1324;color:#8fa6ba;padding:1.8rem 0;font-size:.82rem}
   footer.rodape .wrap{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center}
@@ -489,6 +490,7 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp
 
 const ABAS = [
   { id:"visao",       rotulo:"Visão geral" },
+  { id:"diagnostico", rotulo:"Diagnóstico preliminar" },
   { id:"populacao",   rotulo:"População" },
   { id:"pib",         rotulo:"PIB" },
   { id:"empresas",    rotulo:"Empresas" },
@@ -575,10 +577,178 @@ RENDER.visao = (reg) => {
 };
 
 function badge(s){
-  const map = { confirmado:["confirmado","Estrutura confirmada"], parcial:["parcial","Evidência parcial"], lacuna:["lacuna","Lacuna de evidência"] };
+  const map = { confirmado:["confirmado","Estrutura confirmada"], parcial:["parcial","Evidência parcial"], lacuna:["lacuna","Lacuna de evidência"], pendente:["pendente","Aguardando coleta"] };
   const [cls,txt] = map[s] || map.parcial;
   return `<span class="badge-status ${cls}">${txt}</span>`;
 }
+
+/* -------- diagnóstico preliminar: primário × secundário -------- */
+const PRIMARIA = {
+  atualizadoEm: null,
+  respostas: { A:0, B:0, C:0, D:0 },
+  metaBporMunicipio: 10,
+  metaDporMunicipio: "4 a 6"
+};
+
+const CRUZAMENTOS = [
+  {
+    dimensao: "Percepção institucional × estrutura documentada",
+    perguntas: "A17–A26 (Likert 7)",
+    secundario: "Quadro 2 (base de apoio), camadas do ecossistema",
+    revela: "Distância entre o que as instituições percebem e o que está documentado.",
+    indicador: "% de concordância (4–5) por dimensão, excluindo NS/NA"
+  },
+  {
+    dimensao: "Rede de atores × cadastro documental",
+    perguntas: "A13 (parceiros), D02 (quem atua)",
+    secundario: "Lista nominal de atores do site",
+    revela: "Atores invisíveis na busca documental e parcerias não registradas.",
+    indicador: "Nº de organizações citadas fora do cadastro; parcerias confirmadas"
+  },
+  {
+    dimensao: "Oferta de serviços × demanda econômica",
+    perguntas: "A07, A10, A12",
+    secundario: "CNPJ, PIB, RAIS e setores (Quadro 5)",
+    revela: "Aderência entre o que é ofertado e a base produtiva de cada município.",
+    indicador: "% de serviços ofertados que cobrem setores com mais abertura de CNPJ"
+  },
+  {
+    dimensao: "Necessidades dos negócios × porta de entrada",
+    perguntas: "B05, B07, B08, B11, B12",
+    secundario: "Salas/incubadoras documentadas, RAIS e aberturas de CNPJ",
+    revela: "Se quem mais abre negócio é quem menos acessa apoio.",
+    indicador: "% de “não sei onde buscar apoio”; demanda declarada × serviço existente"
+  },
+  {
+    dimensao: "Jornada no Gênesis × estágio e potencial",
+    perguntas: "C03–C09",
+    secundario: "Potencial municipal (Quadro 4) e setores",
+    revela: "Se o programa move o estágio da solução e onde trava.",
+    indicador: "% que avançou de estágio; principais faltas (C09)"
+  },
+  {
+    dimensao: "Lacunas declaradas × lacunas documentais",
+    perguntas: "A27, A28, B07, B13, D05, D06, D09",
+    secundario: "Seção 7 (desafios e lacunas) e Quadro 2",
+    revela: "Convergência ou divergência entre percepção local e evidência documental.",
+    indicador: "Temas citados fora da lista documental; lacunas não citadas"
+  }
+];
+
+const INDICADORES_DIAG = [
+  { nome:"Encaminhamento efetivo", def:"% de instituições que concordam que há encaminhamento entre serviços (A19)", fonte:"A · n institucional" },
+  { nome:"Atores invisíveis", def:"Organizações citadas nos questionários que não constam na lista documental", fonte:"A13/D02 × cadastro" },
+  { nome:"Cobertura de serviços", def:"% dos serviços ofertados que respondem aos setores com mais abertura de CNPJ", fonte:"A07 × CNPJ" },
+  { nome:"Empreendedor sem porta de entrada", def:"% de respostas “não sei” sobre onde buscar apoio (B11)", fonte:"B · mín. 10/município" },
+  { nome:"Avanço no Gênesis", def:"% de participantes que mudaram de estágio entre C03 e C06", fonte:"C · lista de inscritos" },
+  { nome:"Convergência de lacunas", def:"% dos temas citados que coincidem com as lacunas do relatório", fonte:"A27/B07/B13/D × seção 7" }
+];
+
+function statusPrimario(){
+  const total = PRIMARIA.respostas.A + PRIMARIA.respostas.B + PRIMARIA.respostas.C + PRIMARIA.respostas.D;
+  return total;
+}
+
+RENDER.diagnostico = (reg) => {
+  const m = d(reg);
+  const micro = ehMicro(reg);
+  const total = statusPrimario();
+  const municipiosComColeta = 0;
+  return `
+  <div id="diagnostico-preliminar">
+  <div class="card">
+    <h2>Diagnóstico preliminar — dados primários × dados secundários</h2>
+    <p>Esta aba cruza as respostas dos <strong>questionários</strong> (dados primários) com as bases oficiais já exibidas no site — IBGE, PIB, CNPJ, RAIS e a lista documental de atores (dados secundários).</p>
+    <div class="aviso-geral">
+      <strong>Status da coleta primária:</strong> não iniciada.
+      ${total === 0 ? "Nenhuma resposta válida registrada até o momento." : `${total} resposta(s) registrada(s).`}
+      Os indicadores abaixo serão preenchidos automaticamente após a coleta e a validação.
+    </div>
+    <p class="fonte">Instrumentos: A Institucional · B Empreendedores · C Participantes do Gênesis · D Entrevistas. <a href="../questionario/index.html">Abrir questionários</a></p>
+  </div>
+
+  <div class="grid k4" style="margin-top:1rem">
+    ${kpi("Respostas válidas", String(total), "Instrumentos A–D")}
+    ${kpi("Municípios com coleta", `${municipiosComColeta} de 6`, "Meta B: 10 por município", true)}
+    ${kpi("Entrevistas realizadas", "0", "Meta D: 4 a 6 por município")}
+    ${kpi("Cruzamentos com dados", "0 de 6", "Ver matriz abaixo")}
+  </div>
+
+  ${micro ? `
+  <div class="card" style="margin-top:1rem">
+    <h2>Cobertura da coleta por município</h2>
+    <div class="tabela-wrap" tabindex="0" role="region" aria-label="Cobertura da coleta primária por município">
+      <table>
+        <caption>Cobertura primária — aguardando coleta</caption>
+        <thead><tr><th scope="col">Município</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">D</th><th scope="col">Situação</th></tr></thead>
+        <tbody>
+          ${ORDEM.map(k => `<tr><td><strong>${esc(DADOS[k].nome)}</strong></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>${badge("pendente")}</td></tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+    <p class="fonte">Metas do relatório: B com mínimo exploratório de 10 respostas por município (60 no total); D com 4 a 6 entrevistas por município (24 a 36). A institucional e C seguem cadastro/lista oficial.</p>
+  </div>` : `
+  <div class="card" style="margin-top:1rem">
+    <h2>Cobertura da coleta — ${esc(m.nome)}</h2>
+    <div class="tabela-wrap">
+      <table>
+        <thead><tr><th scope="col">Instrumento</th><th scope="col">Meta</th><th scope="col">Respostas válidas</th><th scope="col">Situação</th></tr></thead>
+        <tbody>
+          <tr><td><strong>A — Institucional</strong></td><td>Censo das instituições do município</td><td class="num">—</td><td>${badge("pendente")}</td></tr>
+          <tr><td><strong>B — Empreendedores</strong></td><td>Mínimo 10 respostas</td><td class="num">—</td><td>${badge("pendente")}</td></tr>
+          <tr><td><strong>C — Participantes do Gênesis</strong></td><td>Lista oficial de inscritos</td><td class="num">—</td><td>${badge("pendente")}</td></tr>
+          <tr><td><strong>D — Entrevistas</strong></td><td>4 a 6 entrevistas</td><td class="num">—</td><td>${badge("pendente")}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fonte">A amostra é intencional: não produz estimativas representativas da população empreendedora.</p>
+  </div>`}
+
+  <div class="card" style="margin-top:1rem">
+    <h2>Matriz de cruzamento</h2>
+    <p class="sub">O que será cruzado, com qual pergunta e qual base secundária.</p>
+    <div class="tabela-wrap" tabindex="0" role="region" aria-label="Matriz de cruzamento entre dados primários e secundários">
+      <table>
+        <thead><tr><th scope="col">Dimensão primária</th><th scope="col">Perguntas</th><th scope="col">Base secundária</th><th scope="col">O que revela</th><th scope="col">Indicador</th></tr></thead>
+        <tbody>
+          ${CRUZAMENTOS.map(c => `<tr>
+            <td><strong>${esc(c.dimensao)}</strong></td>
+            <td>${esc(c.perguntas)}</td>
+            <td>${esc(c.secundario)}</td>
+            <td>${esc(c.revela)}</td>
+            <td>${esc(c.indicador)}</td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1rem">
+    <h2>Indicadores do diagnóstico</h2>
+    <p class="sub">Aguardando coleta primária. Nenhum valor é estimado ou preenchido por suposição.</p>
+    <div class="grid duplo">
+      ${INDICADORES_DIAG.map(i => `<div class="kpi dourado">
+        <div class="rotulo">${esc(i.nome)}</div>
+        <div class="valor">—</div>
+        <div class="nota">${esc(i.def)}</div>
+        <div class="nota" style="margin-top:.35rem;color:#92400e"><strong>${esc(i.fonte)}</strong></div>
+      </div>`).join("")}
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1rem">
+    <h2>Regras de leitura</h2>
+    <ul class="lista">
+      <li><strong>Amostra intencional:</strong> os questionários produzem diagnóstico exploratório, não estimativas representativas. Todo indicador deve vir com o <em>n</em> por município.</li>
+      <li><strong>NS e NA não viram nota neutra:</strong> “não sei avaliar” e “não se aplica” são reportados separadamente.</li>
+      <li><strong>Divergência é achado, não erro:</strong> se a percepção local contradiz o dado secundário, o cruzamento indica o que validar em campo.</li>
+      <li><strong>Sem inferência causal:</strong> o cruzamento mostra associação e lacuna, não atribui efeito do Gênesis.</li>
+      <li><strong>Agregação e consentimento:</strong> dados primários só entram agregados, com consentimento e sem identificação individual.</li>
+      <li><strong>Rastreabilidade:</strong> cada indicador guarda pergunta, base secundária, data de referência e versão do instrumento.</li>
+    </ul>
+  </div>
+  </div>`;
+};
 
 RENDER.populacao = (reg) => {
   const m = d(reg);
@@ -944,6 +1114,8 @@ function renderTabs(){
     b.addEventListener("click", () => {
       estado.aba = b.dataset.aba;
       renderTabs(); renderPainel(); renderResumo();
+      const ativo = document.getElementById("tab-"+estado.aba);
+      if (ativo) ativo.scrollIntoView({ block:"nearest", inline:"center" });
     });
     b.addEventListener("keydown", e => {
       const i = ABAS.findIndex(a => a.id === estado.aba);

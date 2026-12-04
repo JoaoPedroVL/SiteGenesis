@@ -37,6 +37,9 @@
 | 2026-12-04 | Lista de atores restrita a organizações/programas citados nominalmente no Relatório 2; Rio Bananal exibe lacuna explícita | Feedback do dono: não listar o que não está no documento | Produto |
 | 2026-12-04 | Aba "Comparativo" com barras (população, PIB, CNPJ, RAIS), posição 1º–6º e destaque da região nas tabelas | Feedback do dono: mostrar dados comparativos | Produto |
 | 2026-12-04 | Ciclo de atualização semestral especificado em `docs/atualizacao-semestral.md` (bots + diff + aprovação humana + rollback) | Próxima fase após aprovação do conteúdo | Produto |
+| 2026-12-04 | Questionários definidos como **fonte primária**; dados oficiais (IBGE/PIB/CNPJ/RAIS/atores) como secundários | Alinhamento do dono com a direção | Dono + Produto |
+| 2026-12-04 | Nova aba "Diagnóstico preliminar" cruza primário × secundário, com matriz, status da coleta e 6 indicadores (sem valor até haver respostas válidas) | Pedido do dono; não inventar dado primário | Produto |
+| 2026-12-04 | Regras do cruzamento: n por município, NS/NA separados, divergência é achado, sem causalidade | Rigor metodológico do estudo | Produto |
 
 ## Stack
 - **Backend:** _a definir (sugestão do Agente 4: Python + FastAPI)_
