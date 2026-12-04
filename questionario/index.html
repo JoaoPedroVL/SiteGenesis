@@ -80,6 +80,10 @@ let INSTR = null;
 let answers = {};
 let consent = null;
 
+/* GitHub Pages não executa o server.py: modo demonstração salva no navegador. */
+const MODO_ESTATICO = location.hostname.endsWith("github.io") || new URLSearchParams(location.search).has("demo");
+const CHAVE_DEMO = "genesis_demo_respostas";
+
 const app = document.getElementById("app");
 const $ = function (sel, root) { return (root || document).querySelector(sel); };
 
@@ -132,6 +136,7 @@ function abrir(inst) {
     '<button type="button" class="voltar" id="voltar">← voltar</button>' +
     '<h2>' + esc(inst.nome) + '</h2>' +
     '<p class="sub">' + esc(inst.publico) + ' · ' + esc(inst.tempo) + '</p>' +
+    (MODO_ESTATICO ? '<div class="aviso" style="margin:.6rem 0">Modo demonstração: as respostas serão salvas apenas neste navegador. Nada é enviado a um servidor.</div>' : '') +
     '<div class="consumido"><strong>Consentimento:</strong> ' + esc(SCHEMA.consentimento) + '</div>' +
     '<div class="opcoes" id="consent"></div>' +
     '<h3>Identificação da coleta</h3>' +
@@ -434,6 +439,39 @@ function enviar() {
     payload.respostas = answers;
   }
 
+  if (MODO_ESTATICO) {
+    try {
+      const lista = JSON.parse(localStorage.getItem(CHAVE_DEMO) || "[]");
+      payload.data_hora = new Date().toISOString();
+      lista.push(payload);
+      localStorage.setItem(CHAVE_DEMO, JSON.stringify(lista));
+      const n = lista.filter(function (x) { return x.instrumento === INSTR.id && x.consentimento; }).length;
+      app.innerHTML = '<div class="card"><div class="sucesso"><strong>Resposta registrada neste navegador.</strong><br>' +
+        'Modo demonstração: nada foi enviado a um servidor.' +
+        (payload.consentimento ? '<br>Total local do instrumento: ' + n : '<br>Recusa registrada sem coleta de dados.') +
+        '</div><p style="margin-top:1rem"><button type="button" id="novo">Responder outro</button> ' +
+        '<button type="button" class="secundario" id="baixar">Baixar JSON</button> ' +
+        '<button type="button" class="secundario" id="limpar">Limpar dados locais</button></p>' +
+        '<p class="sub">No uso real, o <code>server.py</code> grava em CSV e gera o codebook para SPSS/R.</p></div>';
+      document.getElementById("novo").addEventListener("click", inicio);
+      document.getElementById("baixar").addEventListener("click", function () {
+        const blob = new Blob([JSON.stringify(lista, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "genesis-demo-respostas.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+      document.getElementById("limpar").addEventListener("click", function () {
+        localStorage.removeItem(CHAVE_DEMO);
+        inicio();
+      });
+    } catch (e) {
+      erro.textContent = "Não foi possível salvar no navegador: " + e.message;
+    }
+    return;
+  }
+
   btn.disabled = true;
   status.textContent = "Enviando...";
   fetch("/api/respostas", {
@@ -455,7 +493,10 @@ function enviar() {
   }).finally(function () { btn.disabled = false; });
 }
 
-fetchJSON("/schema.json").then(function (s) {
+if (MODO_ESTATICO) {
+  document.querySelector(".rodape").innerHTML = "Modo demonstração: as respostas ficam apenas neste navegador.";
+}
+fetchJSON("schema.json").then(function (s) {
   SCHEMA = s;
   inicio();
 }).catch(function (e) {
