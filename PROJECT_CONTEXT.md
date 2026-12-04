@@ -43,6 +43,9 @@
 | 2026-12-04 | Aba "Diagnóstico preliminar" reposicionada como última aba | Pedido do dono | Produto |
 | 2026-12-04 | Dados primários serão consolidados externamente em R/SPSS pelo professor; o site publica o agregado, não calcula das respostas brutas | Definição do dono/direção | Dono + Produto |
 | 2026-12-04 | Cruzamentos do diagnóstico ficam em aberto (matriz é referência, ajustável) | Pedido do dono | Produto |
+| 2026-12-04 | GitHub Pages habilitado (build_type=workflow) e deploy automático via `.github/workflows/pages.yml` | Prévia de teste sem domínio | Produto |
+| 2026-12-04 | Prévia: joaopedrovl.github.io/SiteGenesis/ (landing), /site/ (dados) e /questionario/ (modo demonstração) | Validar com os membros | Produto |
+| 2026-12-04 | Questionário no Pages não grava em servidor: modo demonstração salva em localStorage e permite baixar JSON | Pages é estático; backend Python não roda lá | Produto |
 
 ## Stack
 - **Backend:** _a definir (sugestão do Agente 4: Python + FastAPI)_

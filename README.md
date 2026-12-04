@@ -15,7 +15,12 @@ estatisticamente em R e SPSS.
 > preliminar, não uma avaliação de impacto. "Não identificado na busca documental"
 > não significa inexistência de iniciativas.
 
-## Ver o site
+## Prévia online (teste)
+
+- Site: https://joaopedrovl.github.io/SiteGenesis/site/
+- Questionários: https://joaopedrovl.github.io/SiteGenesis/questionario/ (modo demonstração; as respostas ficam no navegador)
+
+## Rodar localmente
 
 Abra `site/index.html` no navegador ou rode, na raiz do projeto:
 
