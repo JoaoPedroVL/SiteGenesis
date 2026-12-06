@@ -151,6 +151,54 @@
     body{background:#fff}
     .card,.kpi,.tabela-wrap{box-shadow:none}
   }
+
+  /* Navegação em duas fileiras */
+  .tabs.secundarias{border-top:1px solid var(--line);padding-top:0}
+  .tabs.secundarias button{font-size:.82rem;padding:.55rem .6rem}
+  .tabs-hint{display:none}
+
+  /* Cabeçalho do recorte no painel */
+  .painel-cab{margin:0 0 1rem}
+  .painel-cab .breadcrumb{margin:0;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  .painel-cab h2.painel-titulo{margin:.1rem 0 0;font-size:1.5rem;letter-spacing:-.02em;scroll-margin-top:130px}
+  .painel-cab h2.painel-titulo:focus{outline:none}
+  header.top h1,.painel-cab h2.painel-titulo,.card h2,.card h3{text-wrap:balance}
+  .card p{text-wrap:pretty}
+
+  /* Export do relatório completo */
+  .btn-relatorio{background:#fff;color:var(--accent-2);border:1px solid #a5f3fc;border-radius:10px;padding:.62rem .9rem;font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;white-space:nowrap}
+  .btn-relatorio:hover{background:var(--accent-soft)}
+  #relatorio{display:none}
+  body.modo-relatorio #relatorio{display:block;padding:2rem 0 3rem}
+  body.modo-relatorio header.top,body.modo-relatorio .controles,body.modo-relatorio .tabs-wrap,body.modo-relatorio main,body.modo-relatorio footer.rodape{display:none}
+  .rel-capa{margin:0 0 2rem;padding-bottom:1rem;border-bottom:3px solid var(--accent)}
+  .rel-capa .marca-rel{margin:0;font-size:.76rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent-2);font-weight:700}
+  .rel-capa h1{margin:.35rem 0 .5rem;font-size:1.8rem;letter-spacing:-.02em}
+  .rel-capa p{margin:0;color:var(--muted);font-size:.92rem;max-width:70ch}
+  .rel-sec{margin:0 0 2.2rem}
+  .rel-sec > h2{font-size:1.15rem;margin:0 0 .8rem;padding-bottom:.35rem;border-bottom:2px solid var(--line)}
+  @media (max-width:640px){
+    header.top{padding:1.1rem 0 .9rem}
+    header.top h1{font-size:clamp(1.4rem,5.6vw,1.65rem)}
+    header.top p.lead{font-size:.88rem;line-height:1.45}
+    .selo{margin-top:.6rem;font-size:.8rem;padding:.3rem .7rem}
+    .controles{padding:.65rem 0}
+    .campo-regiao select{padding:.55rem 2.2rem .55rem .8rem;font-size:.95rem}
+    .resumo-topo{font-size:.78rem;gap:.9rem}
+    .resumo-topo strong{font-size:.95rem}
+    .btn-relatorio{font-size:.78rem;padding:.5rem .7rem}
+    .tabs{mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 20px),transparent 100%);-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 20px),transparent 100%);padding-right:1.2rem}
+    .tabs-hint{display:block;font-size:.72rem;color:var(--muted);font-weight:700;padding:.1rem 0 .4rem}
+    .painel-cab h2.painel-titulo{font-size:1.28rem}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .painel{animation:none}
+  }
+  @media print{
+    body.modo-relatorio{background:#fff}
+    body.modo-relatorio #relatorio{display:block}
+  }
 </style>
 </head>
 <body>
@@ -179,20 +227,25 @@
       </select>
     </div>
     <div class="resumo-topo" id="resumo-topo" aria-live="polite"></div>
+    <button type="button" class="btn-relatorio" id="btn-relatorio">Relatório completo</button>
   </div>
 </div>
 
 <nav class="tabs-wrap" aria-label="Seções do diagnóstico">
   <div class="wrap">
-    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="tabs" role="tablist" id="tabs-secoes" aria-label="Seções do diagnóstico"></div>
+    <div class="tabs secundarias" role="tablist" id="tabs-sub" aria-label="Subseções"></div>
+    <p class="tabs-hint" id="tabs-hint" aria-hidden="true"></p>
   </div>
 </nav>
 
 <main>
   <div class="wrap">
-    <section id="painel" role="tabpanel" aria-live="polite"></section>
+    <section id="painel" role="tabpanel"></section>
   </div>
 </main>
+
+<div id="relatorio" aria-hidden="true"></div>
 
 <footer class="rodape">
   <div class="wrap">
@@ -488,21 +541,52 @@ const fmtInt = n => (n == null ? "—" : n.toLocaleString("pt-BR"));
 const fmtDec = (n, d=1) => (n == null ? "—" : n.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d}));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-const ABAS = [
-  { id:"visao",       rotulo:"Visão geral" },
-  { id:"populacao",   rotulo:"População" },
-  { id:"pib",         rotulo:"PIB" },
-  { id:"empresas",    rotulo:"Empresas" },
-  { id:"emprego",     rotulo:"Emprego" },
-  { id:"perfil",      rotulo:"Comparativo" },
-  { id:"ecossistema", rotulo:"Ecossistema" },
-  { id:"potencial",   rotulo:"Potencial" },
-  { id:"desafios",    rotulo:"Desafios" },
-  { id:"fontes",      rotulo:"Fontes" },
-  { id:"diagnostico", rotulo:"Diagnóstico preliminar" }
+const SECOES = [
+  { id:"panorama",    rotulo:"Panorama", abas:[
+      { id:"visao",      rotulo:"Visão geral" },
+      { id:"perfil",     rotulo:"Comparativo" } ] },
+  { id:"economia",    rotulo:"Economia", abas:[
+      { id:"populacao",  rotulo:"População" },
+      { id:"pib",        rotulo:"PIB" },
+      { id:"empresas",   rotulo:"Empresas" },
+      { id:"emprego",    rotulo:"Emprego" } ] },
+  { id:"ecossistema", rotulo:"Ecossistema", abas:[
+      { id:"ecossistema",rotulo:"Atores" },
+      { id:"potencial",  rotulo:"Potencial" } ] },
+  { id:"desafios",    rotulo:"Desafios", abas:[
+      { id:"desafios",   rotulo:"Desafios e lacunas" } ] },
+  { id:"metodo",      rotulo:"Método e fontes", abas:[
+      { id:"fontes",     rotulo:"Fontes" },
+      { id:"diagnostico",rotulo:"Diagnóstico preliminar" } ] }
 ];
 
-const estado = { regiao:"microrregiao", aba:"visao" };
+const estado = { regiao:"microrregiao", secao:"panorama", aba:"visao" };
+
+function secaoDe(id){ return SECOES.find(s => s.id === id) || SECOES[0]; }
+function abaValida(secaoId, abaId){ return secaoDe(secaoId).abas.some(a => a.id === abaId); }
+function primeiraAba(secaoId){ return secaoDe(secaoId).abas[0].id; }
+function abaAtual(){ return secaoDe(estado.secao).abas.find(a => a.id === estado.aba) || secaoDe(estado.secao).abas[0]; }
+
+function hashDe(e){ return `#/${e.regiao}/${e.secao}/${e.aba}`; }
+function lerHash(){
+  const bruto = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+  if (!bruto) return;
+  const [reg, sec, aba] = bruto.split("/");
+  if (reg && DADOS[reg]) estado.regiao = reg;
+  if (sec && SECOES.some(s => s.id === sec)){
+    estado.secao = sec;
+    estado.aba = (aba && abaValida(estado.secao, aba)) ? aba : primeiraAba(estado.secao);
+  } else {
+    estado.secao = "panorama";
+    estado.aba = "visao";
+  }
+}
+function sincronizarHash(push = true){
+  const h = hashDe(estado);
+  if (location.hash === h) return;
+  if (push) history.pushState(null, "", h);
+  else history.replaceState(null, "", h);
+}
 
 function d(reg){ return DADOS[reg]; }
 function ehMicro(reg){ return reg === "microrregiao"; }
@@ -547,7 +631,7 @@ RENDER.visao = (reg) => {
     ${kpi("População estimada 2026", fmtInt(m.populacao.estimativa2026), micro?"Soma das 6 estimativas municipais":"IBGE · ref. 1º jul. 2026")}
     ${kpi("PIB 2023", m.pib.texto, pibNota)}
     ${kpi("Vínculos formais (RAIS 2025)", m.rais.vinculos==null ? "—" : fmtInt(m.rais.vinculos), m.rais.vinculos==null ? "Total regional não consolidado no relatório" : (reg==="joão neiva"||reg==="linhares" ? "Valor indicativo · ver divergência" : "31/12/2025 · painel secundário"))}
-    ${kpi("Aberturas de CNPJ em 2025", fmtInt(m.cnpj.abertas), micro?"Total dos seis municípios":"Saldo 2023–2025: "+fmtInt(m.cnpj.saldo), true)}
+    ${kpi("Aberturas de CNPJ em 2025", fmtInt(m.cnpj.abertas), micro?"Total dos seis municípios":"Ano civil de 2025", true)}
   </div>
 
   <div class="divisor"></div>
@@ -655,7 +739,7 @@ RENDER.diagnostico = (reg) => {
   const total = statusPrimario();
   const municipiosComColeta = 0;
   return `
-  <div id="diagnostico-preliminar">
+  <div class="diagnostico-preliminar">
   <div class="card">
     <h2>Diagnóstico preliminar — dados primários × dados secundários</h2>
     <p>Esta aba cruza os <strong>dados primários dos questionários</strong> com as bases oficiais já exibidas no site — IBGE, PIB, CNPJ, RAIS e a lista documental de atores (dados secundários).</p>
@@ -1106,38 +1190,96 @@ RENDER.fontes = (reg) => {
 
 /* ---------- render ---------- */
 function renderTabs(){
-  const box = document.getElementById("tabs");
-  box.innerHTML = ABAS.map(a =>
-    `<button type="button" role="tab" id="tab-${a.id}" aria-controls="painel" aria-selected="${a.id===estado.aba}" tabindex="${a.id===estado.aba?0:-1}" data-aba="${a.id}">${esc(a.rotulo)}</button>`
+  const sec = secaoDe(estado.secao);
+  const secBox = document.getElementById("tabs-secoes");
+  secBox.innerHTML = SECOES.map(s =>
+    `<button type="button" role="tab" id="sec-${s.id}" aria-controls="painel" aria-selected="${s.id===estado.secao}" tabindex="${s.id===estado.secao?0:-1}" data-secao="${s.id}">${esc(s.rotulo)}</button>`
   ).join("");
+
+  const subBox = document.getElementById("tabs-sub");
+  const mostrarSub = sec.abas.length > 1;
+  subBox.hidden = !mostrarSub;
+  subBox.setAttribute("aria-label", "Subseções de " + sec.rotulo);
+  subBox.innerHTML = mostrarSub ? sec.abas.map(a =>
+    `<button type="button" role="tab" id="tab-${a.id}" aria-controls="painel" aria-selected="${a.id===estado.aba}" tabindex="${a.id===estado.aba?0:-1}" data-aba="${a.id}">${esc(a.rotulo)}</button>`
+  ).join("") : "";
+
+  ligarTabs(secBox, true);
+  if (mostrarSub) ligarTabs(subBox, false);
+}
+
+function ligarTabs(box, ehSecao){
   box.querySelectorAll("button").forEach(b => {
     b.addEventListener("click", () => {
-      estado.aba = b.dataset.aba;
-      renderTabs(); renderPainel(); renderResumo();
-      const ativo = document.getElementById("tab-"+estado.aba);
-      if (ativo) ativo.scrollIntoView({ block:"nearest", inline:"center" });
+      if (ehSecao){ estado.secao = b.dataset.secao; estado.aba = primeiraAba(estado.secao); }
+      else estado.aba = b.dataset.aba;
+      sincronizarHash();
+      renderTabs(); renderPainel();
+      focarPainel();
     });
     b.addEventListener("keydown", e => {
-      const i = ABAS.findIndex(a => a.id === estado.aba);
+      const itens = ehSecao ? SECOES : secaoDe(estado.secao).abas;
+      const i = itens.findIndex(x => x.id === (ehSecao ? estado.secao : estado.aba));
       let ni = null;
-      if (e.key === "ArrowRight") ni = (i+1) % ABAS.length;
-      if (e.key === "ArrowLeft") ni = (i-1+ABAS.length) % ABAS.length;
+      if (e.key === "ArrowRight") ni = (i+1) % itens.length;
+      if (e.key === "ArrowLeft") ni = (i-1+itens.length) % itens.length;
       if (e.key === "Home") ni = 0;
-      if (e.key === "End") ni = ABAS.length-1;
-      if (ni !== null){ e.preventDefault(); estado.aba = ABAS[ni].id; renderTabs(); renderPainel(); renderResumo(); document.getElementById("tab-"+estado.aba).focus(); }
+      if (e.key === "End") ni = itens.length-1;
+      if (ehSecao && e.key === "ArrowDown" && itens[i].abas.length > 1){
+        e.preventDefault();
+        const alvo = document.getElementById("tab-"+itens[i].abas[0].id);
+        if (alvo) alvo.focus();
+        return;
+      }
+      if (!ehSecao && e.key === "ArrowUp"){
+        e.preventDefault();
+        const alvo = document.getElementById("sec-"+estado.secao);
+        if (alvo) alvo.focus();
+        return;
+      }
+      if (ni !== null){
+        e.preventDefault();
+        if (ehSecao){ estado.secao = SECOES[ni].id; estado.aba = primeiraAba(estado.secao); }
+        else estado.aba = secaoDe(estado.secao).abas[ni].id;
+        sincronizarHash();
+        renderTabs(); renderPainel();
+        const alvo = ehSecao ? document.getElementById("sec-"+estado.secao) : document.getElementById("tab-"+estado.aba);
+        if (alvo){ alvo.focus(); alvo.scrollIntoView({block:"nearest",inline:"center"}); }
+      }
     });
   });
 }
 
+function focarPainel(){
+  const h = document.querySelector("#painel .painel-titulo");
+  if (h) h.focus();
+}
+
 function renderPainel(){
   const m = d(estado.regiao);
-  const html = (RENDER[estado.aba] || RENDER.visao)(estado.regiao);
-  document.getElementById("painel").innerHTML = html;
-  document.getElementById("painel").setAttribute("aria-label", "Aba " + (ABAS.find(a=>a.id===estado.aba)||{}).rotulo + " — " + m.nome);
+  const sec = secaoDe(estado.secao);
+  const aba = abaAtual();
+  const html = (RENDER[aba.id] || RENDER.visao)(estado.regiao);
+  const painel = document.getElementById("painel");
+  painel.setAttribute("aria-labelledby", "tab-" + aba.id);
+  painel.innerHTML = `
+    <header class="painel-cab">
+      <p class="breadcrumb">${esc(sec.rotulo)} › ${esc(aba.rotulo)}</p>
+      <h2 class="painel-titulo" tabindex="-1">${esc(m.nome)}</h2>
+    </header>` + html;
+
+  const hint = document.getElementById("tabs-hint");
+  if (hint){
+    const iSec = SECOES.findIndex(s => s.id === estado.secao) + 1;
+    const iAba = sec.abas.findIndex(a => a.id === aba.id) + 1;
+    hint.textContent = `Seção ${iSec} de ${SECOES.length} · ${sec.rotulo}` + (sec.abas.length > 1 ? ` · ${iAba} de ${sec.abas.length}` : "");
+  }
 }
 
 function renderResumo(){
   const m = d(estado.regiao);
+  const sel = document.getElementById("regiao");
+  if (sel && sel.value !== estado.regiao) sel.value = estado.regiao;
   const micro = ehMicro(estado.regiao);
   document.getElementById("resumo-topo").innerHTML = `
     <div><span style="color:#8fa6ba">População 2026</span><strong>${fmtInt(m.populacao.estimativa2026)}</strong></div>
@@ -1149,13 +1291,59 @@ function renderResumo(){
 
 document.getElementById("regiao").addEventListener("change", e => {
   estado.regiao = e.target.value;
+  sincronizarHash();
   renderResumo(); renderPainel();
+  focarPainel();
+});
+
+/* ---------- relatório completo ---------- */
+function montarRelatorio(){
+  const m = d(estado.regiao);
+  const data = new Date().toLocaleDateString("pt-BR");
+  let html = `<div class="wrap">
+    <header class="rel-capa">
+      <p class="marca-rel">Gênesis Rio Doce 2026 · Entrega 1</p>
+      <h1>${esc(m.nome)} — diagnóstico preliminar</h1>
+      <p>${esc(m.leitura)}</p>
+      <p class="fonte">Gerado em ${esc(data)} · Relatório completo do recorte selecionado.</p>
+    </header>`;
+  SECOES.forEach(s => {
+    s.abas.forEach(a => {
+      html += `<section class="rel-sec">
+        <h2>${esc(s.rotulo)} › ${esc(a.rotulo)}</h2>
+        ${(RENDER[a.id] || RENDER.visao)(estado.regiao)}
+      </section>`;
+    });
+  });
+  return html + `</div>`;
+}
+
+document.getElementById("btn-relatorio").addEventListener("click", () => {
+  document.getElementById("relatorio").innerHTML = montarRelatorio();
+  document.body.classList.add("modo-relatorio");
+  window.print();
+});
+window.addEventListener("afterprint", () => {
+  document.body.classList.remove("modo-relatorio");
+});
+
+/* ---------- histórico ---------- */
+window.addEventListener("popstate", () => {
+  lerHash();
+  renderTabs(); renderResumo(); renderPainel();
+});
+window.addEventListener("hashchange", () => {
+  lerHash();
+  renderTabs(); renderResumo(); renderPainel();
+  sincronizarHash(false);
 });
 
 /* init */
+lerHash();
 renderTabs();
 renderResumo();
 renderPainel();
+sincronizarHash(false);
 </script>
 </body>
 </html>
