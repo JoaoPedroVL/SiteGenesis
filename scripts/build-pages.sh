@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 rm -rf public
 mkdir -p public/site public/questionario
 
-cp site/index.html public/site/index.html
+cp -r site/. public/site/
 cp questionario/index.html public/questionario/index.html
 cp questionario/schema.json public/questionario/schema.json
 

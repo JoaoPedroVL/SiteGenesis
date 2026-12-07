@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Importar consolidado do diagnóstico — SiteGenesis</title>
+<style>
+  :root{--bg:#f3f6f9;--card:#ffffff;--ink:#16202f;--muted:#5b6b80;--accent:#0e7490;--line:#e2e8f0;--ok:#059669;--warn:#d97706;--erro:#dc2626}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:1rem}
+  main{max-width:900px;margin:0 auto}
+  .header{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+  .logo{font-weight:800;color:var(--accent);font-size:1.1rem}
+  .tag{color:var(--muted);font-size:.8rem}
+  h1{font-size:1.3rem;margin:.15rem 0 .2rem;letter-spacing:-.01em}
+  p.sub{color:var(--muted);font-size:.88rem;margin:0 0 1rem;line-height:1.5}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.2rem;margin-bottom:1rem}
+  .card h3{margin:0 0 .6rem;font-size:.95rem;color:var(--accent)}
+  .drop{border:2px dashed var(--line);border-radius:10px;padding:2.5rem 1rem;text-align:center;background:#fafbfc;cursor:pointer;transition:border-color .15s}
+  .drop.ativo{border-color:var(--accent);background:#eef7fa}
+  .drop input[type="file"]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);border:0}
+  .drop span{color:var(--muted)}
+  .drop strong{color:var(--ink)}
+  .btn{border:none;border-radius:8px;padding:.6rem 1rem;font-weight:600;cursor:pointer;font-family:inherit;font-size:.9rem;transition:filter .1s}
+  .btn:hover{filter:brightness(1.05)}
+  .btn:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
+  .btn.primario{background:var(--accent);color:#fff}
+  .btn.primario:disabled{opacity:.55;cursor:not-allowed;filter:none}
+  .btn.secundario{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .btn.links{background:none;border:none;color:var(--accent);padding:0}
+  .btn-group{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
+  .tabela-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin-top:.75rem;max-height:340px}
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  th,td{padding:.5rem .6rem;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:#f8fafc;color:var(--muted);font-weight:700;position:sticky;top:0;z-index:1}
+  td.num{text-align:right}
+  td.status{width:130px}
+  .chip{display:inline-block;padding:.1rem .5rem;border-radius:10px;font-size:.75rem;font-weight:700}
+  .chip.ok{background:#ecfdf5;color:var(--ok)}
+  .chip.erro{background:#fef2f2;color:var(--erro)}
+  .chip.warn{background:#fffbeb;color:var(--warn)}
+  .resumo{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem}
+  .resumo .item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.7rem 1rem;min-width:110px}
+  .resumo .v{font-size:1.4rem;font-weight:800;color:var(--ink)}
+  .resumo .l{color:var(--muted);font-size:.78rem}
+  .alertas{margin-top:.75rem}
+  .alerta{display:flex;gap:.5rem;padding:.55rem .7rem;border-radius:8px;margin-bottom:.4rem;background:#fff;border:1px solid var(--line)}
+  .alerta.warn{background:#fffbeb}
+  .alerta.erro{background:#fef2f2}
+  .alerta strong{color:inherit}
+  .alerta .icone{width:20px;text-align:center}
+  .json-box{background:#0f172a;color:#e2e8f0;border-radius:8px;padding:.8rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.75rem;overflow-x:auto;max-height:220px;overflow-y:auto}
+  .aviso-geral{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;border-radius:8px;padding:.8rem;font-size:.88rem;margin-bottom:.75rem}
+  .nota{color:var(--muted);font-size:.8rem;margin-top:.5rem}
+  .oculto{display:none}
+  .linha-erro td{background:#fef2f2}
+  .linha-ok td{background:#ecfdf5}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<main>
+  <div class="header">
+    <div class="logo">SiteGenesis</div>
+    <div class="tag">Gênesis Rio Doce 2026 · ferramenta de importação</div>
+  </div>
+
+  <h1>Importar consolidado do diagnóstico</h1>
+  <p class="sub">Faça upload do arquivo que o professor enviou após a análise em <strong>R ou SPSS</strong>. A ferramenta lê o arquivo, valida e gera o JSON que o site publica. <strong>Nada sai do seu navegador.</strong></p>
+
+  <div class="card">
+    <h3>Passo 1 — Enviar o arquivo</h3>
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Solte ou selecione o arquivo CSV ou Excel">
+      <p style="margin:0 0 .4rem"><strong>Arraste o CSV ou Excel aqui</strong> · ou clique para selecionar</p>
+      <p style="margin:0;color:var(--muted);font-size:.85rem">Aceito: .csv · .xlsx · .xls · primeira aba da planilha</p>
+      <input type="file" id="arquivo" accept=".csv,.xlsx,.xls" aria-hidden="true">
+    </div>
+    <div class="nota" style="margin-top:.5rem">O professor deve enviar um arquivo com as colunas: <code>municipio</code>, <code>indicador</code>, <code>valor</code>, <code>n</code>, <code>data_referencia</code>, <code>fonte_primaria</code> (e opcionalmente <code>unidade</code>).</p>
+  </div>
+
+  <div class="card" id="resumo-card" class="oculto">
+    <h3>Passo 2 — Conferir o resultado</h3>
+    <div class="resumo" id="resumo"></div>
+    <div class="alertas" id="alertas"></div>
+    <div class="tabela-wrap" id="tabela-wrap" class="oculto">
+      <table id="tabela">
+        <thead><tr><th style="width:55px">Linha</th><th>Município</th><th>Indicador</th><th>Valor</th><th>N</th><th>Data</th><th>Status</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="btn-group" id="botoes">
+      <button type="button" class="btn primario" id="btnBaixar" disabled>Baixar JSON</button>
+      <button type="button" class="btn secundario" id="btnCopiar" disabled>Copiar JSON</button>
+      <button type="button" class="btn links" id="btnLimpar">Limpar e enviar outro</button>
+      <button type="button" class="btn links" id="btnModelo">Baixar modelo CSV</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Passo 3 — Publicar no site</h3>
+    <ol style="margin:.3rem 0 .4rem 1.2rem;color:var(--muted);font-size:.88rem;line-height:1.7">
+      <li>Baixe o <code>diagnostico.json</code>.</li>
+      <li>Substitua o arquivo <code>site/dados/diagnostico.json</code> no repositório pelo JSON baixado.</li>
+      <li>Faça <code>git add site/dados/diagnostico.json</code>, <code>git commit</code> e <code>git push</code>.</li>
+      <li>O GitHub Pages atualiza automaticamente e a aba "Diagnóstico preliminar" exibe os valores.</li>
+    </ol>
+    <div class="aviso-geral">Lembrete: publique apenas dados agregados, com <em>n</em> e data de referência. Nunca publique respostas individuais dos questionários.</div>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+</main>
+
+<script>
+const esc = (t)=>String(t===""?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const normaliza = (s)=>String(s||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const MUNICIPIOS = ["aracruz","ibiraçu","joão neiva","linhares","rio bananal","sooretama","microrregiao"];
+const MUN_CANON = {"aracruz":"Aracruz","ibiraçu":"Ibiraçu","joão neiva":"João Neiva","linhares":"Linhares","rio bananal":"Rio Bananal","sooretama":"Sooretama","microrregiao":"Microrregião"};
+const INDICADORES = ["encaminhamento efetivo","atores invisíveis","cobertura de serviços","empreendedor sem porta de entrada","avanço no gênesis","convergência de lacunas"];
+
+const $ = (id)=>document.getElementById(id);
+const drop = $("drop"); const input = $("arquivo");
+const abreSeletor = ()=> input.click();
+drop.addEventListener("click", abreSeletor);
+drop.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); abreSeletor(); } });
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault(); drop.classList.add("ativo");}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault(); drop.classList.remove("ativo");}));
+drop.addEventListener("drop", e=>{ const f = e.dataTransfer.files[0]; if(f) processar(f); });
+
+let linhas = [];
+
+const parseCSV = (texto)=>{
+  const primeira = texto.split("\n").find(l=>l.trim());
+  let sep = ",";
+  if(primeira && primeira.includes(";") && !primeira.includes(",")) sep = ";";
+  const linhasCSV = texto.split(/\r\n|\n|\r/).filter(l=>l.trim().length>0);
+  const cabecalho = linhasCSV[0].split(sep).map(c=>c.trim().replace(/^"|"$/g,""));
+  const registros = [];
+  for(let i=1;i<linhasCSV.length;i++){
+    const campos = [];
+    let atual = "", entreAspas = false;
+    for(let k=0;k<linhasCSV[i].length;k++){
+      const c = linhasCSV[i][k];
+      if(c==='"'){ entreAspas = !entreAspas; continue; }
+      if(c===sep && !entreAspas){ campos.push(atual); atual=""; continue; }
+      atual += c;
+    }
+    campos.push(atual);
+    const obj = {};
+    for(let j=0;j<cabecalho.length;j++) obj[cabecalho[j]] = (campos[j]||"").trim();
+    registros.push(obj);
+  }
+  return registros;
+};
+
+const lerExcel = (buffer)=> new Promise((resolve,reject)=>{
+  const leitor = new FileReader();
+  leitor.onload = ()=>{
+    try{
+      const dados = new Uint8Array(leitor.result);
+      const wb = XLSX.read(dados,{type:"array"});
+      const primeiraAba = wb.SheetNames[0];
+      const ws = wb.Sheets[primeiraAba];
+      const json = XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:""});
+      resolve(json);
+    }catch(e){ reject(e); }
+  };
+  leitor.onerror = ()=>reject(new Error("Não foi possível ler o arquivo Excel."));
+  leitor.readAsArrayBuffer(buffer);
+});
+
+const normalizaCabecalho = (c)=>normaliza(c);
+
+const processar = async (arquivo)=>{
+  $("status").textContent = "Lendo arquivo…";
+  $("resumo-card").classList.add("oculto");
+  $("botoes").classList.add("oculto");
+  $("tabela-wrap").classList.add("oculto");
+  $("alertas").innerHTML = "";
+  $("tbody").innerHTML = "";
+  linhas = [];
+
+  try{
+    let registros;
+    if(arquivo.name.toLowerCase().endsWith(".csv")){
+      const texto = await arquivo.text();
+      registros = parseCSV(texto);
+    } else if(arquivo.name.toLowerCase().endsWith(".xlsx")||arquivo.name.toLowerCase().endsWith(".xls")){
+      if(typeof XLSX === "undefined"){
+        $("status").innerHTML = '<span style="color:#dc2626">Para arquivos Excel, salve como CSV e tente novamente.</span>';
+        return;
+      }
+      const buffer = await arquivo.arrayBuffer();
+      registros = await lerExcel(buffer);
+    } else {
+      $("status").textContent = "Tipo de arquivo não suportado.";
+      return;
+    }
+    if(!registros || registros.length < 2){ $("status").textContent = "O arquivo está vazio ou não tem cabeçalho + dados."; return; }
+
+    const cabecalho = registros[0];
+    const mapa = {};
+    Object.keys(cabecalho).forEach(k=>{ mapa[normalizaCabecalho(cabecalho[k])] = k; });
+    const necessario = ["municipio","indicador","valor","n","data_referencia","fonte_primaria"];
+    const faltando = necessario.filter(c=>!mapa[c]);
+    if(faltando.length){
+      $("status").innerHTML = '<span style="color:#dc2626">Colunas obrigatórias faltando: '+faltando.join(", ")+".</span>";
+      return;
+    }
+
+    const ler = (r, col)=> String(r[mapa[col]]||"").trim();
+
+    for(let i=1;i<registros.length;i++){
+      const r = registros[i];
+      const linha = i+1;
+      const erros = []; const avisos = [];
+      const municipioRaw = ler(r,"municipio");
+      const indicadorRaw = ler(r,"indicador");
+      const valorRaw = ler(r,"valor");
+      const nRaw = ler(r,"n");
+      const dataRaw = ler(r,"data_referencia");
+      const fonteRaw = ler(r,"fonte_primaria");
+      const unidadeRaw = ler(r,"unidade");
+
+      const munKey = normaliza(municipioRaw);
+      const mun = MUN_CANON[munKey] || null;
+      if(!mun) erros.push("município não reconhecido");
+
+      const indKey = normaliza(indicadorRaw);
+      const ind = INDICADORES.includes(indKey) ? INDICADORES[indKey] : null;
+      if(!ind) erros.push("indicador não reconhecido");
+
+      let valorNum = null;
+      if(valorRaw === "" || valorRaw.toUpperCase() === "NA"){
+        valorNum = null;
+      } else {
+        const v = parseFloat(valorRaw.replace(",","."));
+        if(isNaN(v)){ erros.push("valor não numérico"); }
+        else valorNum = v;
+      }
+
+      const n = parseInt(nRaw,10);
+      if(!nRaw || !/^\d+$/.test(nRaw) || n <= 0) erros.push("n inválido (deve ser inteiro > 0)");
+
+      let dataOk = false;
+      if(!dataRaw){ erros.push("data de referência ausente"); }
+      else {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dataRaw);
+        if(!m){ erros.push("data de referência inválida (use AAAA-MM-DD)"); }
+        else {
+          const d = new Date(m[1],m[2]-1,m[3]);
+          if(d.getFullYear()!=m[1]||d.getMonth()+1!=m[2]||d.getDate()!=m[3]) erros.push("data de referência inválida");
+          else { dataOk = true; if(d > new Date()) avisos.push("data no futuro"); }
+        }
+      }
+
+      if(!fonteRaw) avisos.push("fonte primária não informada");
+
+      const unidade = unidadeRaw.toLowerCase() === "n" ? "n" : "%";
+      if(valorNum !== null && unidade === "%" && (valorNum < 0 || valorNum > 100)) avisos.push("percentual fora de 0–100");
+
+      linhas.push({linha, municipioRaw, indicadorRaw, valorRaw, nRaw, dataRaw, fonteRaw, unidadeRaw, mun, ind, valorNum, n, erros, avisos, valido: erros.length===0});
+    }
+
+    const dupes = {};
+    linhas.filter(l=>l.valido).forEach(l=>{
+      const k = l.mun+"|"+l.ind;
+      if(dupes[k]){ dupes[k].erros.push("município e indicador duplicados"); l.erros.push("município e indicador duplicados"); }
+      else dupes[k] = l;
+    });
+
+    const validos = linhas.filter(l=>l.valido).length;
+    const comErro = linhas.filter(l=>l.erros.length>0).length;
+    const comAviso = linhas.filter(l=>l.avisos.length>0 && l.erros.length===0).length;
+
+    const resumo = $("resumo");
+    resumo.innerHTML = `
+      <div class="item"><div class="v">${linhas.length}</div><div class="l">Linhas lidas</div></div>
+      <div class="item"><div class="v" style="color:var(--ok)">${validos}</div><div class="l">Válidas</div></div>
+      <div class="item"><div class="v" style="color:var(--erro)">${comErro}</div><div class="l">Com erro</div></div>
+      <div class="item"><div class="v" style="color:var(--warn)">${comAviso}</div><div class="l">Com aviso</div></div>
+    `;
+
+    const tb = $("tbody"); tb.innerHTML = "";
+    linhas.forEach(l=>{
+      const tr = document.createElement("tr");
+      if(l.erros.length>0) tr.classList.add("linha-erro");
+      else if(l.avisos.length>0) tr.classList.add("linha-ok");
+      const statusChip = l.erros.length>0 ? `<span class="chip erro">Erro</span>` : (l.avisos.length>0 ? `<span class="chip warn">Aviso</span>` : `<span class="chip ok">OK</span>`);
+      tr.innerHTML = `<td class="num">${l.linha}</td><td>${esc(l.municipioRaw)}</td><td>${esc(l.indicadorRaw)}</td><td class="num">${esc(l.valorRaw)}</td><td class="num">${esc(l.nRaw)}</td><td>${esc(l.dataRaw)}</td><td class="status">${statusChip}</td>`;
+      tb.appendChild(tr);
+    });
+
+    const box = $("alertas"); box.innerHTML = "";
+    const errosLista = linhas.filter(l=>l.erros.length>0);
+    const avisosLista = linhas.filter(l=>l.avisos.length>0 && l.erros.length===0);
+    [...errosLista,...avisosLista].forEach(l=>{
+      const tipo = l.erros.length>0 ? "erro" : "warn";
+      const msgs = (tipo==="erro"?l.erros:l.avisos).map(m=>esc(m)).join(" · ");
+      const div = document.createElement("div");
+      div.className = "alerta "+tipo;
+      div.innerHTML = `<span class="icone">${tipo==="erro"?"✖":"⚠"}</span><strong>Linha ${l.linha}:</strong> ${msgs}`;
+      box.appendChild(div);
+    });
+
+    $("tabela-wrap").classList.remove("oculto");
+    const podeBaixar = comErro === 0 && validos > 0;
+    $("btnBaixar").disabled = !podeBaixar;
+    $("btnCopiar").disabled = !podeBaixar;
+    $("resumo-card").classList.remove("oculto");
+    $("botoes").classList.remove("oculto");
+    $("status").textContent = podeBaixar ? "Pronto. Confira a prévia e baixe o JSON." : "Há erros a corrigir antes de gerar o JSON.";
+  } catch(e){
+    $("status").innerHTML = '<span style="color:#dc2626">Erro ao processar: '+esc(e.message)+".</span>";
+  }
+};
+
+const gerarJSON = ()=>{
+  const registros = linhas.filter(l=>l.valido).map(l=>{
+    return {
+      municipio: l.mun,
+      indicador: l.ind,
+      valor: l.valorNum,
+      n: l.n,
+      data_referencia: l.dataRaw,
+      fonte_primaria: l.fonteRaw,
+      unidade: l.unidade
+    };
+  });
+  const datas = registros.map(r=>r.data_referencia).filter(Boolean);
+  const dataRef = datas.length? [...datas].sort().pop() : null;
+  const municipios = [...new Set(registros.filter(r=>r.mun !== "Microrregião").map(r=>r.mun))].length;
+  const indicadores = [...new Set(registros.map(r=>r.indicador))].length;
+  const obj = {
+    meta: {
+      fonte: "Consolidação R/SPSS",
+      arquivo: input.files[0]?.name || null,
+      importado_em: new Date().toISOString(),
+      registros: registros.length,
+      municipios: municipios,
+      indicadores: indicadores,
+      data_referencia: dataRef
+    },
+    registros: registros
+  };
+  return JSON.stringify(obj,null,2);
+};
+
+const baixarJSON = ()=>{
+  const texto = gerarJSON();
+  const blob = new Blob([texto],{type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "diagnostico.json"; a.click();
+  URL.revokeObjectURL(url);
+  $("status").textContent = "JSON baixado: diagnostico.json";
+};
+
+const copiarJSON = ()=>{
+  const texto = gerarJSON();
+  if(navigator.clipboard){ navigator.clipboard.writeText(texto).then(()=>{ $("status").textContent = "JSON copiado para a área de transferência."; }); }
+  else {
+    const ta = document.createElement("textarea"); ta.value = texto; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+    $("status").textContent = "JSON copiado.";
+  }
+};
+
+$("btnBaixar").addEventListener("click", baixarJSON);
+$("btnCopiar").addEventListener("click", copiarJSON);
+$("btnLimpar").addEventListener("click", ()=>{ location.reload(); });
+$("btnModelo").addEventListener("click", ()=>{
+  const csv = `municipio,indicador,valor,n,data_referencia,fonte_primaria,unidade\nAracruz,Encaminhamento efetivo,78.5,12,2026-06-15,Instrumento A - n=12,%\nSooretama,Atores invisíveis,3,11,2026-06-15,Instrumentos A/D - n=11,n\n`;
+  const blob = new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "modelo-diagnostico.csv"; a.click();
+  URL.revokeObjectURL(url);
+});
+
+input.addEventListener("change", e=>{ if(e.target.files[0]) processar(e.target.files[0]); });
+
+</script>
+</body>
+</html>

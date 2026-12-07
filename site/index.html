@@ -733,6 +733,42 @@ function statusPrimario(){
   return total;
 }
 
+let DIAGNOSTICO = null;
+let DIAG_ERRO = false;
+
+async function carregarDiagnostico(){
+  try{
+    const r = await fetch("dados/diagnostico.json", {cache:"no-store"});
+    if(!r.ok){ DIAGNOSTICO = null; DIAG_ERRO = true; return; }
+    const j = await r.json();
+    if(!j || !Array.isArray(j.registros)){ DIAGNOSTICO = null; DIAG_ERRO = true; return; }
+    DIAGNOSTICO = j;
+    DIAG_ERRO = false;
+    if(estado.aba === "diagnostico") renderPainel();
+  }catch(e){ DIAGNOSTICO = null; DIAG_ERRO = true; }
+}
+
+const chaveRegiao = (reg)=> ehMicro(reg) ? "Microrregião" : (DADOS[reg] ? DADOS[reg].nome : null);
+
+const registroDiag = (reg, indicador)=>{
+  if(!DIAGNOSTICO) return null;
+  const alvo = chaveRegiao(reg);
+  return DIAGNOSTICO.registros.find(r => r.municipio === alvo && r.indicador === indicador) || null;
+};
+
+const fmtValorDiag = (r)=>{
+  if(!r || r.valor === null) return "—";
+  if(r.unidade === "n") return String(Math.round(r.valor));
+  return r.valor.toLocaleString("pt-BR", {minimumFractionDigits:1, maximumFractionDigits:1}) + "%";
+};
+
+const fmtDataDiag = (iso)=>{
+  if(!iso) return "—";
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if(!m) return iso;
+  return m[3]+"/"+m[2]+"/"+m[1];
+};
+
 RENDER.diagnostico = (reg) => {
   const m = d(reg);
   const micro = ehMicro(reg);
@@ -744,17 +780,18 @@ RENDER.diagnostico = (reg) => {
     <h2>Diagnóstico preliminar — dados primários × dados secundários</h2>
     <p>Esta aba cruza os <strong>dados primários dos questionários</strong> com as bases oficiais já exibidas no site — IBGE, PIB, CNPJ, RAIS e a lista documental de atores (dados secundários).</p>
     <div class="aviso-geral">
-      <strong>Status:</strong> aguardando a consolidação estatística.
+      <strong>Status:</strong> ${DIAGNOSTICO?.meta?.registros > 0 ? `Consolidação recebida em ${fmtDataDiag(DIAGNOSTICO.meta.importado_em)} — arquivo ${esc(DIAGNOSTICO.meta.arquivo||"—")}. Fonte: R/SPSS.` : DIAG_ERRO ? "Não foi possível carregar o consolidado. Verifique o arquivo <code>site/dados/diagnostico.json</code>." : "aguardando a consolidação estatística."}
+      <a href="ferramentas/importar-diagnostico.html" style="color:var(--accent);margin-left:.5rem;text-decoration:underline">Importar consolidado →</a>
       A análise das respostas é feita externamente em <strong>R e SPSS</strong>; o site recebe o resultado agregado, com <em>n</em> e data de referência, e não calcula indicadores a partir das respostas brutas.
     </div>
     <p class="fonte">Instrumentos: A Institucional · B Empreendedores · C Participantes do Gênesis · D Entrevistas. <a href="../questionario/index.html">Abrir questionários</a></p>
   </div>
 
   <div class="grid k4" style="margin-top:1rem">
-    ${kpi("Base primária recebida", total === 0 ? "—" : String(total), "Consolidação em R/SPSS")}
-    ${kpi("Municípios com coleta", `${municipiosComColeta} de 6`, "Meta B: 10 por município", true)}
-    ${kpi("Entrevistas realizadas", "0", "Meta D: 4 a 6 por município")}
-    ${kpi("Cruzamentos com dados", "0 de 6", "Ver matriz abaixo")}
+    ${kpi("Base primária recebida", DIAGNOSTICO ? String(DIAGNOSTICO.meta.registros) : "—", "Consolidação em R/SPSS")}
+    ${kpi("Municípios com coleta", `${new Set((DIAGNOSTICO?DIAGNOSTICO.registros:[]).filter(r=>r.municipio!=="Microrregião").map(r=>r.municipio)).size} de 6`, "Meta B: 10 por município", true)}
+    ${kpi("Entrevistas realizadas", "—", "Não informado no consolidado")}
+    ${kpi("Cruzamentos com dados", `${new Set((DIAGNOSTICO?DIAGNOSTICO.registros:[]).filter(r=>r.valor!==null).map(r=>r.indicador)).size} de 6`, "Ver matriz abaixo")}
   </div>
 
   ${micro ? `
@@ -765,7 +802,7 @@ RENDER.diagnostico = (reg) => {
         <caption>Cobertura primária — aguardando coleta</caption>
         <thead><tr><th scope="col">Município</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">D</th><th scope="col">Situação</th></tr></thead>
         <tbody>
-          ${ORDEM.map(k => `<tr><td><strong>${esc(DADOS[k].nome)}</strong></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>${badge("pendente")}</td></tr>`).join("")}
+          ${ORDEM.map(k => `<tr><td><strong>${esc(DADOS[k].nome)}</strong></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>${DIAGNOSTICO?.registros?.some(r => r.municipio === d.nome && r.valor !== null) ? badge("confirmado") : badge("pendente")}</td></tr>`).join("")}
         </tbody>
       </table>
     </div>
@@ -777,10 +814,10 @@ RENDER.diagnostico = (reg) => {
       <table>
         <thead><tr><th scope="col">Instrumento</th><th scope="col">Meta</th><th scope="col">Respostas válidas</th><th scope="col">Situação</th></tr></thead>
         <tbody>
-          <tr><td><strong>A — Institucional</strong></td><td>Censo das instituições do município</td><td class="num">—</td><td>${badge("pendente")}</td></tr>
-          <tr><td><strong>B — Empreendedores</strong></td><td>Mínimo 10 respostas</td><td class="num">—</td><td>${badge("pendente")}</td></tr>
-          <tr><td><strong>C — Participantes do Gênesis</strong></td><td>Lista oficial de inscritos</td><td class="num">—</td><td>${badge("pendente")}</td></tr>
-          <tr><td><strong>D — Entrevistas</strong></td><td>4 a 6 entrevistas</td><td class="num">—</td><td>${badge("pendente")}</td></tr>
+          <tr><td><strong>A — Institucional</strong></td><td>Censo das instituições do município</td><td class="num">—</td><td>${DIAGNOSTICO?.registros?.some(r => r.municipio === d.nome && r.valor !== null) ? badge("confirmado") : badge("pendente")}</td></tr>
+          <tr><td><strong>B — Empreendedores</strong></td><td>Mínimo 10 respostas</td><td class="num">—</td><td>${DIAGNOSTICO?.registros?.some(r => r.municipio === d.nome && r.valor !== null) ? badge("confirmado") : badge("pendente")}</td></tr>
+          <tr><td><strong>C — Participantes do Gênesis</strong></td><td>Lista oficial de inscritos</td><td class="num">—</td><td>${DIAGNOSTICO?.registros?.some(r => r.municipio === d.nome && r.valor !== null) ? badge("confirmado") : badge("pendente")}</td></tr>
+          <tr><td><strong>D — Entrevistas</strong></td><td>4 a 6 entrevistas</td><td class="num">—</td><td>${DIAGNOSTICO?.registros?.some(r => r.municipio === d.nome && r.valor !== null) ? badge("confirmado") : badge("pendente")}</td></tr>
         </tbody>
       </table>
     </div>
@@ -808,14 +845,19 @@ RENDER.diagnostico = (reg) => {
 
   <div class="card" style="margin-top:1rem">
     <h2>Indicadores do diagnóstico</h2>
-    <p class="sub">Aguardando coleta primária. Nenhum valor é estimado ou preenchido por suposição.</p>
+    <p class="sub">Valores consolidados pelo professor em R/SPSS. Nenhum valor é estimado ou preenchido por suposição.</p>
     <div class="grid duplo">
-      ${INDICADORES_DIAG.map(i => `<div class="kpi dourado">
-        <div class="rotulo">${esc(i.nome)}</div>
-        <div class="valor">—</div>
-        <div class="nota">${esc(i.def)}</div>
-        <div class="nota" style="margin-top:.35rem;color:#92400e"><strong>${esc(i.fonte)}</strong></div>
-      </div>`).join("")}
+      ${INDICADORES_DIAG.map(i => {
+        const r = registroDiag(reg, i.nome);
+        const tem = r && r.valor !== null;
+        return `<div class="kpi dourado">
+          <div class="rotulo">${esc(i.nome)}</div>
+          <div class="valor">${tem ? fmtValorDiag(r) : "—"}</div>
+          <div class="nota">${esc(i.def)}</div>
+          <div class="nota" style="margin-top:.35rem">${tem ? `<strong>n = ${r.n} · ref. ${fmtDataDiag(r.data_referencia)} · R/SPSS</strong>` : `<strong style="color:#92400e">sem consolidado para este recorte</strong>`}</div>
+          <div class="nota" style="margin-top:.35rem;color:#92400e"><strong>${esc(i.fonte)}</strong></div>
+        </div>`;
+      }).join("")}
     </div>
   </div>
 
@@ -1343,6 +1385,7 @@ lerHash();
 renderTabs();
 renderResumo();
 renderPainel();
+carregarDiagnostico();
 sincronizarHash(false);
 </script>
 </body>
