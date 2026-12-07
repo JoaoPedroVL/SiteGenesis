@@ -69,6 +69,20 @@ strong, b { font-weight: 600; }
 .indice-total button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 .indice-total .pop { font-family: var(--font-body); font-size: var(--text-sm); font-weight: 400; color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
 
+/* ---------- escolha de seção (divulgação progressiva) ---------- */
+.escolha { margin-top: var(--space-2xl); }
+.escolha-rotulo { max-width: none; margin: 0 0 var(--space-md); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-ink); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 400; line-height: 1.5; letter-spacing: 0; color: var(--color-muted); }
+.secoes-escolha { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap-columns); }
+.cartao-secao { display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; min-height: 44px; padding: var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); color: var(--color-ink); font: inherit; text-align: left; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.cartao-secao:hover { background: var(--color-paper-2); border-color: var(--color-rule-2); }
+.cartao-secao:hover .cartao-titulo { color: var(--color-accent); }
+.cartao-secao:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.cartao-secao[aria-expanded="true"] { border-color: var(--color-accent); }
+.cartao-num { font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.cartao-titulo { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-lg); line-height: 1.1; letter-spacing: var(--tracking-display); }
+.cartao-desc { font-size: var(--text-sm); line-height: 1.45; color: var(--color-ink-2); overflow-wrap: break-word; }
+.cartao-meta { margin-top: auto; padding-top: var(--space-xs); border-top: var(--rule-hair) solid var(--color-rule); font-size: var(--text-xs); color: var(--color-muted); }
+
 /* ---------- recorte territorial ---------- */
 .controles { background: var(--color-ink); color: var(--color-paper); }
 .controles .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) auto; gap: var(--gap-columns); align-items: end; padding-block: var(--space-xl); }
@@ -90,6 +104,11 @@ strong, b { font-weight: 600; }
 
 /* ---------- dossier ---------- */
 main { display: block; }
+.dossie-barra { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.dossie-barra .wrap { padding-block: var(--space-md); }
+.btn-voltar { min-height: 44px; padding: 0 var(--space-md); border: var(--rule-hair) solid var(--color-rule-2); border-radius: 2px; background: none; color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
+.btn-voltar:hover { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+.btn-voltar:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .dossie { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: var(--gap-columns); padding-block: var(--space-3xl) var(--space-4xl); align-items: start; }
 .sumario { position: sticky; top: var(--space-xl); min-width: 0; }
 .sumario-titulo { max-width: none; margin: 0 0 var(--space-sm); padding-bottom: var(--space-xs); border-bottom: var(--rule-hair) solid var(--color-ink); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 400; line-height: 1.5; letter-spacing: 0; color: var(--color-muted); }
@@ -231,6 +250,7 @@ body.modo-relatorio .skip, body.modo-relatorio .top, body.modo-relatorio .capa, 
 @media (max-width: 80rem) {
   .grid.k4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .legenda-evidencia .legenda-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .secoes-escolha { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 64rem) {
   .capa { min-height: auto; padding-block: var(--space-2xl); }
@@ -257,6 +277,9 @@ body.modo-relatorio .skip, body.modo-relatorio .top, body.modo-relatorio .capa, 
 @media (max-width: 48rem) {
   .tabs { flex-wrap: wrap; overflow: visible; gap: var(--space-xs) var(--space-lg); }
   .tabs button { min-height: 44px; padding: var(--space-xs) 0; }
+  .secoes-escolha { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .escolha { margin-top: var(--space-xl); }
+  .cartao-secao { padding: var(--space-sm); }
   .tabs.secundarias { flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); }
   .tabs.secundarias button { min-height: 44px; }
   .grid.k4, .grid.k3, .grid.k2, .grid.duplo, .legenda-evidencia .legenda-grid { grid-template-columns: minmax(0, 1fr); }
@@ -271,12 +294,13 @@ body.modo-relatorio .skip, body.modo-relatorio .top, body.modo-relatorio .capa, 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .btn, .btn-relatorio { transition: none; }
+  .cartao-secao, .btn-voltar { transition: none; }
 }
 
 </style>
 </head>
 <body>
-<a class="skip" href="#dossie">Ir para o conteúdo</a>
+<a class="skip" id="skip" href="#secoes-escolha">Ir para o conteúdo</a>
 
 <header class="top">
   <div class="wrap">
@@ -290,7 +314,7 @@ body.modo-relatorio .skip, body.modo-relatorio .top, body.modo-relatorio .capa, 
     <div class="capa-texto">
       <h1 id="titulo-estudo">Ecossistema de empreendedorismo e inovação da Microrregião Rio Doce</h1>
       <p class="lead">Retrato territorial dos seis municípios a partir do Relatório 2 Preliminar, com dados oficiais, evidência documental e lacunas a verificar em campo.</p>
-      <p class="capa-acoes"><a class="btn" href="#dossie">Ler o diagnóstico</a></p>
+      <p class="capa-acoes"><a class="btn" href="#secoes-escolha">Ler o diagnóstico</a></p>
       <p class="selo">Diagnóstico documental preliminar. Não é avaliação de impacto.</p>
     </div>
     <figure class="indice-capa" id="indice-capa" aria-label="Municípios do recorte e população estimada em 2026">
@@ -305,6 +329,10 @@ body.modo-relatorio .skip, body.modo-relatorio .top, body.modo-relatorio .capa, 
       </ol>
       <p class="indice-total"><button type="button" data-regiao="microrregiao" aria-pressed="true"><span class="mun">Microrregião</span><span class="pop">365.821</span></button></p>
     </figure>
+  </div>
+  <div class="wrap escolha">
+    <h2 class="escolha-rotulo">Escolha por onde começar</h2>
+    <div class="secoes-escolha" id="secoes-escolha" role="group" aria-label="Escolha uma seção para abrir os detalhes"></div>
   </div>
 </section>
 
@@ -327,7 +355,12 @@ body.modo-relatorio .skip, body.modo-relatorio .top, body.modo-relatorio .capa, 
   </div>
 </div>
 
-<main id="dossie">
+<main id="dossie" hidden>
+  <div class="dossie-barra">
+    <div class="wrap">
+      <button type="button" class="btn-voltar" id="btn-voltar">← Escolher outra seção</button>
+    </div>
+  </div>
   <div class="wrap dossie">
     <aside class="sumario" aria-label="Sumário do diagnóstico">
       <h2 class="sumario-titulo">Sumário</h2>
@@ -659,6 +692,15 @@ const SECOES = [
       { id:"diagnostico",rotulo:"Diagnóstico preliminar" } ] }
 ];
 
+/* Descrição curta de cada seção para o bloco de escolha (fiéis ao conteúdo). */
+const SECAO_DESC = {
+  panorama:    "Visão geral do território e comparativo entre os seis municípios.",
+  economia:    "População, PIB, empresas e emprego formal por recorte.",
+  ecossistema: "Atores de apoio, potencial identificado e lacunas a verificar.",
+  desafios:    "Desafios transversais e lacunas documentais por município.",
+  metodo:      "Fontes, glossário e diagnóstico preliminar do estudo."
+};
+
 const estado = { regiao:"microrregiao", secao:"panorama", aba:"visao" };
 
 function secaoDe(id){ return SECOES.find(s => s.id === id) || SECOES[0]; }
@@ -685,6 +727,61 @@ function sincronizarHash(push = true){
   if (location.hash === h) return;
   if (push) history.pushState(null, "", h);
   else history.replaceState(null, "", h);
+}
+
+/* ---------- divulgação progressiva: cartões de escolha ---------- */
+function elDossie(){ return document.getElementById("dossie"); }
+function dossieAberto(){ return !elDossie().hidden; }
+function hashDeSecaoValido(){
+  const bruto = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+  if (!bruto) return false;
+  const [, sec] = bruto.split("/");
+  return SECOES.some(s => s.id === sec);
+}
+
+function renderEscolha(){
+  const box = document.getElementById("secoes-escolha");
+  if (!box) return;
+  box.innerHTML = SECOES.map((s, i) => `
+    <button type="button" class="cartao-secao" data-secao="${s.id}" aria-controls="dossie" aria-expanded="false">
+      <span class="cartao-num">${String(i + 1).padStart(2, "0")}</span>
+      <span class="cartao-titulo">${esc(s.rotulo)}</span>
+      <span class="cartao-desc">${esc(SECAO_DESC[s.id] || "")}</span>
+      <span class="cartao-meta">${s.abas.length} ${s.abas.length === 1 ? "subseção" : "subseções"}</span>
+    </button>`).join("");
+}
+
+function atualizarEscolha(){
+  const aberto = dossieAberto();
+  document.querySelectorAll("#secoes-escolha .cartao-secao").forEach(b => {
+    const ativo = aberto && b.dataset.secao === estado.secao;
+    b.setAttribute("aria-expanded", ativo ? "true" : "false");
+  });
+  const skip = document.getElementById("skip");
+  if (skip) skip.href = aberto ? "#dossie" : "#secoes-escolha";
+}
+
+function abrirDetalhes(focar = true){
+  const main = elDossie();
+  main.hidden = false;
+  renderTabs();
+  renderPainel();
+  sincronizarHash();
+  atualizarEscolha();
+  main.scrollIntoView({ block: "start" });
+  if (focar) focarPainel();
+}
+
+function fecharDetalhes(){
+  elDossie().hidden = true;
+  atualizarEscolha();
+  history.replaceState(null, "", location.pathname + location.search);
+  const box = document.getElementById("secoes-escolha");
+  if (box){
+    box.scrollIntoView({ block: "center" });
+    const primeiro = box.querySelector("button");
+    if (primeiro) primeiro.focus({ preventScroll: true });
+  }
 }
 
 function d(reg){ return DADOS[reg]; }
@@ -1476,19 +1573,35 @@ function renderResumo(){
   });
 }
 
+function trocarRegiao(novaRegiao){
+  estado.regiao = novaRegiao;
+  renderResumo();
+  if (dossieAberto()){
+    sincronizarHash();
+    renderPainel();
+    focarPainel();
+  }
+}
+
 document.getElementById("indice-capa").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-regiao]");
   if (!b) return;
-  estado.regiao = b.dataset.regiao;
-  sincronizarHash(); renderResumo(); renderPainel(); focarPainel();
+  trocarRegiao(b.dataset.regiao);
 });
 
 document.getElementById("regiao").addEventListener("change", e => {
-  estado.regiao = e.target.value;
-  sincronizarHash();
-  renderResumo(); renderPainel();
-  focarPainel();
+  trocarRegiao(e.target.value);
 });
+
+document.getElementById("secoes-escolha").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-secao]");
+  if (!b) return;
+  estado.secao = b.dataset.secao;
+  estado.aba = primeiraAba(estado.secao);
+  abrirDetalhes(true);
+});
+
+document.getElementById("btn-voltar").addEventListener("click", fecharDetalhes);
 
 /* ---------- relatório completo ---------- */
 function montarRelatorio(){
@@ -1522,23 +1635,27 @@ window.addEventListener("afterprint", () => {
 });
 
 /* ---------- histórico ---------- */
-window.addEventListener("popstate", () => {
-  lerHash();
+function tratarNavegacao(){
+  const tem = hashDeSecaoValido();
+  if (tem) lerHash();
+  elDossie().hidden = !tem;
   renderTabs(); renderResumo(); renderPainel();
-});
-window.addEventListener("hashchange", () => {
-  lerHash();
-  renderTabs(); renderResumo(); renderPainel();
-  sincronizarHash(false);
-});
+  atualizarEscolha();
+  if (tem) sincronizarHash(false);
+}
+window.addEventListener("popstate", tratarNavegacao);
+window.addEventListener("hashchange", tratarNavegacao);
 
 /* init */
 lerHash();
+renderEscolha();
+elDossie().hidden = !hashDeSecaoValido();
 renderTabs();
 renderResumo();
 renderPainel();
+atualizarEscolha();
 carregarDiagnostico();
-sincronizarHash(false);
+if (hashDeSecaoValido()) sincronizarHash(false);
 </script>
 </body>
 </html>
