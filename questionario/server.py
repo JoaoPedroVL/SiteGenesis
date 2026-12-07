@@ -12,32 +12,249 @@ Uso:
 Rotas:
     GET  /                -> serve index.html
     GET  /schema.json     -> schema dos 4 instrumentos
-    POST /api/respostas   -> grava uma resposta (JSONL) e devolve o total
+    POST /api/respostas   -> grava uma resposta (SQLite) e devolve o total
     GET  /api/export      -> CSV consolidado (wide, com dummies para multipla escolha)
     GET  /api/codebook    -> CSV de dicionario de variaveis
     GET  /api/respostas   -> JSON com todas as respostas
+    GET  /api/stats       -> total por instrumento e geral (JSON)
+    GET  /api/importar-jsonl -> migra respostas.jsonl para SQLite (opcional)
+    GET  /health          -> ok
 
 Arquivos gerados ao lado deste script:
-    respostas.jsonl
+    respostas.db          (SQLite, substitui respostas.jsonl)
+    respostas.jsonl       (mantido apenas para migracao, se existir)
+
+Variaveis de ambiente:
+    PORT         porta do servidor (padrao 8000)
+    CORS_ORIGIN  valor do header Access-Control-Allow-Origin (padrao "*")
 """
 import csv
 import io
 import json
 import os
+import sqlite3
 import sys
+import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 INDEX_PATH = os.path.join(BASE_DIR, "index.html")
 SCHEMA_PATH = os.path.join(BASE_DIR, "schema.json")
-DATA_PATH = os.path.join(BASE_DIR, "respostas.jsonl")
+DB_PATH = os.path.join(BASE_DIR, "respostas.db")
+JSONL_PATH = os.path.join(BASE_DIR, "respostas.jsonl")
+
+CORS_ORIGIN = os.environ.get("CORS_ORIGIN", "*")
 
 with open(SCHEMA_PATH, encoding="utf-8") as f:
     SCHEMA = json.load(f)
 
 INSTRUMENTOS = {i["id"]: i for i in SCHEMA["instrumentos"]}
 ESCALAS = SCHEMA["escalas"]
+
+
+# ---------------------------------------------------------------- banco SQLite
+
+def get_conn():
+    """Abre conexao SQLite com WMI para melhor concorrencia de escrita."""
+    conn = sqlite3.connect(DB_PATH, timeout=30, isolation_level=None)
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA synchronous=NORMAL")
+    return conn
+
+
+def init_db():
+    conn = get_conn()
+    try:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS respostas (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                instrumento TEXT NOT NULL,
+                consentimento INTEGER NOT NULL,
+                respondente TEXT,
+                entrevistador TEXT,
+                data_hora TEXT NOT NULL,
+                payload TEXT NOT NULL
+            )
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_respostas_instrumento "
+                     "ON respostas(instrumento)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_respostas_data_hora "
+                     "ON respostas(data_hora)")
+    finally:
+        conn.close()
+
+
+def ler_registros():
+    """Lê todas as respostas do SQLite como lista de dicionarios (compatível com JSONL)."""
+    conn = get_conn()
+    try:
+        cur = conn.execute(
+            "SELECT instrumento, consentimento, respondente, entrevistador, "
+            "data_hora, payload FROM respostas ORDER BY id"
+        )
+        out = []
+        for instrumento, consentimento, respondente, entrevistador, data_hora, payload in cur.fetchall():
+            reg = json.loads(payload)
+            reg["instrumento"] = instrumento
+            reg["consentimento"] = bool(consentimento)
+            reg["respondente"] = respondente or ""
+            reg["entrevistador"] = entrevistador or ""
+            reg["data_hora"] = data_hora
+            out.append(reg)
+        return out
+    finally:
+        conn.close()
+
+
+def gravar_registro(reg):
+    """Grava uma resposta no SQLite com retry curto em caso de bloqueio de escrita."""
+    payload = json.dumps(reg, ensure_ascii=False)
+    ultimo_erro = None
+    for tentativa in range(5):
+        try:
+            conn = get_conn()
+            try:
+                conn.execute(
+                    "INSERT INTO respostas "
+                    "(instrumento, consentimento, respondente, entrevistador, data_hora, payload) "
+                    "VALUES (?, ?, ?, ?, ?, ?)",
+                    (
+                        reg["instrumento"],
+                        1 if reg.get("consentimento") else 0,
+                        reg.get("respondente", "") or "",
+                        reg.get("entrevistador", "") or "",
+                        reg.get("data_hora", ""),
+                        payload,
+                    ),
+                )
+                return
+            finally:
+                conn.close()
+        except sqlite3.OperationalError as e:
+            ultimo_erro = e
+            time.sleep(0.05 * (tentativa + 1))
+    raise ultimo_erro
+
+
+def total_geral():
+    conn = get_conn()
+    try:
+        cur = conn.execute("SELECT COUNT(*) FROM respostas")
+        return cur.fetchone()[0]
+    finally:
+        conn.close()
+
+
+def total_por_instrumento_db():
+    conn = get_conn()
+    try:
+        cur = conn.execute(
+            "SELECT instrumento, COUNT(*) FROM respostas GROUP BY instrumento"
+        )
+        return {iid: 0 for iid in INSTRUMENTOS} | {
+            row[0]: row[1] for row in cur.fetchall()
+        }
+    finally:
+        conn.close()
+
+
+def importar_jsonl():
+    """Migra respostas.jsonl para o SQLite, se existir. Retorna quantidade importada."""
+    if not os.path.exists(JSONL_PATH):
+        return 0
+    n = 0
+    with open(JSONL_PATH, encoding="utf-8") as f:
+        for linha in f:
+            linha = linha.strip()
+            if not linha:
+                continue
+            try:
+                reg = json.loads(linha)
+            except json.JSONDecodeError:
+                continue
+            if "data_hora" not in reg:
+                reg["data_hora"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            gravar_registro(reg)
+            n += 1
+    return n
+
+
+# ---------------------------------------------------------------- CSV
+
+def _valor(reg, qid, tipo, extra):
+    respostas = reg.get("respostas") or {}
+    v = respostas.get(qid)
+    if v is None:
+        return ""
+    if tipo == "codigo":
+        return v
+    if tipo == "dummy":
+        return 1 if isinstance(v, list) and extra in v else 0
+    if tipo == "valor":
+        return v
+    if tipo == "grupo":
+        return (v or {}).get(extra, "")
+    if tipo == "tabela":
+        linha, coluna = extra
+        return ((v or {}).get(linha) or {}).get(coluna, "")
+    return ""
+
+
+def exportar_csv():
+    registros = ler_registros()
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\r\n")
+    w.writerow(CABECALHO)
+    for reg in registros:
+        base = [
+            reg.get("instrumento", ""),
+            1 if reg.get("consentimento") else 0,
+            reg.get("respondente", ""),
+            reg.get("entrevistador", ""),
+            reg.get("data_hora", ""),
+        ]
+        linha = list(base)
+        for iid in INSTRUMENTOS:
+            for coluna, qid, tipo, extra in COLUNAS_POR_INSTRUMENTO[iid]:
+                if reg.get("instrumento") == iid:
+                    linha.append(_valor(reg, qid, tipo, extra))
+                else:
+                    linha.append("")
+        w.writerow(linha)
+    return ("\ufeff" + buf.getvalue()).encode("utf-8")
+
+
+def exportar_codebook():
+    linhas = []
+    for inst in SCHEMA["instrumentos"]:
+        for q in perguntas_de(inst):
+            t = q["tipo"]
+            if t in ("single",) or t in ESCALAS:
+                for i, rotulo in enumerate(opcoes_de(q), start=1):
+                    linhas.append([inst["id"], q["id"], q["rotulo"], t, i, rotulo])
+            elif t == "multi":
+                for i, rotulo in enumerate(q.get("opcoes", []), start=1):
+                    linhas.append([inst["id"], "%s_%02d" % (q["id"], i),
+                                   q["rotulo"] + " (dummy 1=selecionado)", t, 1, rotulo])
+            elif t == "group":
+                for campo in q.get("campos", []):
+                    linhas.append([inst["id"], "%s_%s" % (q["id"], campo["chave"]),
+                                   q["rotulo"] + " — " + campo["rotulo"], campo["tipo"], "", ""])
+            elif t == "table":
+                for linha in q.get("linhas", []):
+                    for coluna in q.get("colunas", []):
+                        linhas.append([inst["id"], "%s_%s_%s" % (q["id"], linha["chave"], coluna["chave"]),
+                                       q["rotulo"] + " — " + linha["rotulo"] + " — " + coluna["rotulo"],
+                                       coluna["tipo"], "", ""])
+            else:
+                linhas.append([inst["id"], q["id"], q["rotulo"], t, "", ""])
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\r\n")
+    w.writerow(["instrumento", "variavel", "rotulo", "tipo", "codigo", "rotulo_codigo"])
+    for l in linhas:
+        w.writerow(l)
+    return ("\ufeff" + buf.getvalue()).encode("utf-8")
 
 
 # ---------------------------------------------------------------- colunas
@@ -83,108 +300,11 @@ for iid in INSTRUMENTOS:
     CABECALHO.extend(c[0] for c in COLUNAS_POR_INSTRUMENTO[iid])
 
 
-# ---------------------------------------------------------------- dados
-
-def ler_registros():
-    if not os.path.exists(DATA_PATH):
-        return []
-    out = []
-    with open(DATA_PATH, encoding="utf-8") as f:
-        for linha in f:
-            linha = linha.strip()
-            if linha:
-                try:
-                    out.append(json.loads(linha))
-                except json.JSONDecodeError:
-                    continue
-    return out
-
-
-def gravar_registro(reg):
-    with open(DATA_PATH, "a", encoding="utf-8") as f:
-        f.write(json.dumps(reg, ensure_ascii=False) + "\n")
-
-
-# ---------------------------------------------------------------- CSV
-
-def _valor(reg, qid, tipo, extra):
-    respostas = reg.get("respostas") or {}
-    v = respostas.get(qid)
-    if v is None:
-        return ""
-    if tipo == "codigo":
-        return v
-    if tipo == "dummy":
-        return 1 if isinstance(v, list) and extra in v else 0
-    if tipo == "valor":
-        return v
-    if tipo == "grupo":
-        return (v or {}).get(extra, "")
-    if tipo == "tabela":
-        linha, coluna = extra
-        return ((v or {}).get(linha) or {}).get(coluna, "")
-    return ""
-
-
-def exportar_csv(registros):
-    buf = io.StringIO()
-    w = csv.writer(buf, lineterminator="\r\n")
-    w.writerow(CABECALHO)
-    for reg in registros:
-        base = [
-            reg.get("instrumento", ""),
-            1 if reg.get("consentimento") else 0,
-            reg.get("respondente", ""),
-            reg.get("entrevistador", ""),
-            reg.get("data_hora", ""),
-        ]
-        linha = list(base)
-        for iid in INSTRUMENTOS:
-            for coluna, qid, tipo, extra in COLUNAS_POR_INSTRUMENTO[iid]:
-                if reg.get("instrumento") == iid:
-                    linha.append(_valor(reg, qid, tipo, extra))
-                else:
-                    linha.append("")
-        w.writerow(linha)
-    return ("\ufeff" + buf.getvalue()).encode("utf-8")
-
-
-def exportar_codebook():
-    linhas = []
-    for inst in SCHEMA["instrumentos"]:
-        for q in perguntas_de(inst):
-            t = q["tipo"]
-            if t in ("single",) or t in ESCALAS:
-                for i, rotulo in enumerate(opcoes_de(q), start=1):
-                    linhas.append([inst["id"], q["id"], q["rotulo"], t, i, rotulo])
-            elif t == "multi":
-                for i, rotulo in enumerate(q.get("opcoes", []), start=1):
-                    linhas.append([inst["id"], "%s_%02d" % (q["id"], i), q["rotulo"] + " (dummy 1=selecionado)", t, 1, rotulo])
-            elif t == "group":
-                for campo in q.get("campos", []):
-                    linhas.append([inst["id"], "%s_%s" % (q["id"], campo["chave"]),
-                                   q["rotulo"] + " — " + campo["rotulo"], campo["tipo"], "", ""])
-            elif t == "table":
-                for linha in q.get("linhas", []):
-                    for coluna in q.get("colunas", []):
-                        linhas.append([inst["id"], "%s_%s_%s" % (q["id"], linha["chave"], coluna["chave"]),
-                                       q["rotulo"] + " — " + linha["rotulo"] + " — " + coluna["rotulo"],
-                                       coluna["tipo"], "", ""])
-            else:
-                linhas.append([inst["id"], q["id"], q["rotulo"], t, "", ""])
-    buf = io.StringIO()
-    w = csv.writer(buf, lineterminator="\r\n")
-    w.writerow(["instrumento", "variavel", "rotulo", "tipo", "codigo", "rotulo_codigo"])
-    for l in linhas:
-        w.writerow(l)
-    return ("\ufeff" + buf.getvalue()).encode("utf-8")
-
-
-# ---------------------------------------------------------------- HTTP
-
 def total_por_instrumento(registros, iid):
     return sum(1 for r in registros if r.get("instrumento") == iid and r.get("consentimento"))
 
+
+# ---------------------------------------------------------------- HTTP
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
@@ -197,6 +317,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Access-Control-Allow-Origin", CORS_ORIGIN)
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         for k, v in (extra_headers or {}).items():
             self.send_header(k, v)
         self.end_headers()
@@ -215,6 +338,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         self._send(200, body, content_type)
 
+    def do_OPTIONS(self):
+        # Preflight CORS
+        self._send(204, b"", "text/plain")
+
     def do_GET(self):
         caminho = self.path.split("?")[0]
         if caminho in ("/", "/index.html"):
@@ -222,9 +349,7 @@ class Handler(BaseHTTPRequestHandler):
         elif caminho == "/schema.json":
             self._arquivo(SCHEMA_PATH, "application/json; charset=utf-8")
         elif caminho == "/api/export":
-            registros = ler_registros()
-            body = exportar_csv(registros)
-            self._send(200, body, "text/csv; charset=utf-8",
+            self._send(200, exportar_csv(), "text/csv; charset=utf-8",
                        {"Content-Disposition": 'attachment; filename="genesis-rio-doce-2026-respostas.csv"'})
         elif caminho == "/api/codebook":
             self._send(200, exportar_codebook(), "text/csv; charset=utf-8",
@@ -232,6 +357,14 @@ class Handler(BaseHTTPRequestHandler):
         elif caminho == "/api/respostas":
             registros = ler_registros()
             self._json(200, {"total": len(registros), "respostas": registros})
+        elif caminho == "/api/stats":
+            self._json(200, {
+                "total": total_geral(),
+                "por_instrumento": total_por_instrumento_db(),
+            })
+        elif caminho == "/api/importar-jsonl":
+            n = importar_jsonl()
+            self._json(200, {"importados": n})
         elif caminho == "/health":
             self._json(200, {"ok": True})
         else:
@@ -278,8 +411,8 @@ class Handler(BaseHTTPRequestHandler):
         }
         try:
             gravar_registro(reg)
-        except OSError as e:
-            self._json(500, {"erro": "falha ao gravar: %s" % e})
+        except sqlite3.OperationalError as e:
+            self._json(503, {"erro": "servidor ocupado, tente novamente em instantes"})
             return
 
         registros = ler_registros()
@@ -291,9 +424,12 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    init_db()
     porta = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("PORT", "8000"))
     print("Questionarios no ar: http://localhost:%d" % porta)
-    print("Dados: %s" % DATA_PATH)
+    print("Dados (SQLite): %s" % DB_PATH)
     print("CSV:   http://localhost:%d/api/export" % porta)
+    print("Stats: http://localhost:%d/api/stats" % porta)
+    print("CORS_ORIGIN=%s" % CORS_ORIGIN)
     print("Ctrl+C para parar.")
     ThreadingHTTPServer(("0.0.0.0", porta), Handler).serve_forever()
