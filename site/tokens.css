@@ -6,16 +6,17 @@
   --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --color-error: #e6185e; --color-success: #00ae11;
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(95.8% 0.024 90); --color-paper-2: oklch(92.6% 0.030 90); --color-paper-3: oklch(89% 0.034 90);
-  --color-ink: oklch(23% 0.050 152); --color-ink-2: oklch(33% 0.048 150); --color-muted: oklch(46% 0.034 142);
-  --color-rule: oklch(83% 0.024 112); --color-rule-2: oklch(68% 0.042 138);
-  --color-accent: oklch(46% 0.135 142); --color-accent-2: oklch(86% 0.075 128); --color-accent-ink: oklch(97% 0.015 95); --color-clay: oklch(50% 0.125 46); --tint-error: oklch(52% 0.19 27 / 0.10);
-  --color-focus: oklch(46% 0.135 142); --tint-moss: oklch(46% 0.135 142 / 0.11); --tint-clay: oklch(54% 0.140 46 / 0.10);
-  --font-display: "Vollkorn", ui-serif, Georgia, serif; --font-body: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-outlier: "Newsreader", ui-serif, Georgia, serif;
-  --radius-card: 4px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
-  --tracking-display: -0.012em; --display-weight: 600;
+  --color-paper: #ffffff; --color-paper-2: #f5f5f5; --color-paper-3: #e9eef5;
+  --color-ink: #1d1d1d; --color-ink-2: #2d2d2d; --color-muted: #6d6d6d;
+  --color-rule: #e0e0e0; --color-rule-2: #b8c2cf;
+  --color-accent: #006de0; --color-accent-2: #00d4d7; --color-accent-ink: #ffffff; --color-clay: #d58f15;
+  --tint-error: rgba(230,24,94,.08);
+  --color-focus: #006de0; --tint-moss: rgba(0,109,224,.08); --tint-clay: rgba(213,143,21,.10);
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif; --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 10px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: 0 4px 8px rgba(96,97,112,.16);
+  --tracking-display: -0.02em; --display-weight: 700;
 }
