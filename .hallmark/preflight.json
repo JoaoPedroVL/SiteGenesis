@@ -1,0 +1,23 @@
+{
+  "scanned": "2026-12-07",
+  "findings": {
+    "fonts": "system-ui stack, no display face (site/index.html L28)",
+    "palette": "slate/cyan utilities as CSS variables: #0f172a paper, #0e7490 accent, #22d3ee highlight (site/index.html :root L9-25); plus hard-coded amber and tailwind greys in rules",
+    "motion": "one panel fade, 220ms ease-in (site/index.html L60-61); smooth scrolling",
+    "spacing": "rem literals (1rem, 1.15rem), no scale tokens",
+    "framework": "static HTML, inline CSS and vanilla JS; no package.json, no DESIGN.md, no PRODUCT.md"
+  },
+  "preserve": [
+    "all content, data and methodological notes (DADOS, SECOES)",
+    "IDs, deep-link routes #/regiao/secao/aba, tab keyboard logic",
+    "region selector, live summary, report export and print flow",
+    "diagnostico.json loading and importer link",
+    "language pt-BR, title, meta description, institutional tone"
+  ],
+  "introduce": [
+    "Garden theme tokens, fonts and hairline surfaces",
+    "editorial dossier shape: masthead, cover, Sumario rail, chapters",
+    "new visual hierarchy, controls and responsive behaviour",
+    "Hallmark stamp, gates and sweep"
+  ]
+}

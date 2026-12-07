@@ -1,0 +1,21 @@
+[
+  {
+    "date": "2026-12-07",
+    "mode": "redesign",
+    "scope": "page",
+    "shape": "Dossier (Long Document with a contents rail)",
+    "theme": "Garden (deal 3/3)",
+    "axes": "light/roman-serif/chromatic-green",
+    "hero": "Stage, reversed: head 5.5, live cover index 4.5",
+    "nav": "masthead over a sticky contents rail",
+    "footer": "colophon",
+    "imagery": "none; figures set in type",
+    "photos": [],
+    "entry": "institutional diagnostic report, entrepreneurship, EDC Rio Doce",
+    "fingerprint": "left-margin heads; single column with a contents rail and two-column data rows; hairline rules; one solid primary plus outlined secondary; no imagery; no reveal",
+    "sections": ["cover", "recorte band", "Panorama", "Economia", "Ecossistema", "Desafios", "Metodo e fontes", "colophon"],
+    "signature": "six municipalities as a live cover index; the selected one changes the territorial recorte",
+    "waived": [],
+    "prompt": "redesign the SiteGenesis diagnostic site with Hallmark and Impeccable; change everything if needed; keep content, links, forms and behavior"
+  }
+]

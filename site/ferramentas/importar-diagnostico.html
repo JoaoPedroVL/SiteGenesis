@@ -3,88 +3,121 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Importar consolidado do diagnóstico — SiteGenesis</title>
+<meta name="description" content="Ferramenta local para validar a planilha consolidada do diagnóstico e gerar o JSON publicado pelo site Gênesis Rio Doce.">
+<title>Importar consolidado do diagnóstico: SiteGenesis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Vollkorn:wght@600&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#f3f6f9;--card:#ffffff;--ink:#16202f;--muted:#5b6b80;--accent:#0e7490;--line:#e2e8f0;--ok:#059669;--warn:#d97706;--erro:#dc2626}
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:1rem}
-  main{max-width:900px;margin:0 auto}
-  .header{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;flex-wrap:wrap}
-  .logo{font-weight:800;color:var(--accent);font-size:1.1rem}
-  .tag{color:var(--muted);font-size:.8rem}
-  .voltar{margin-left:auto;font-size:.82rem;font-weight:600}
-  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);border:0;white-space:nowrap}
-  h1{font-size:1.3rem;margin:.15rem 0 .2rem;letter-spacing:-.01em}
-  p.sub{color:var(--muted);font-size:.88rem;margin:0 0 1rem;line-height:1.5}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.2rem;margin-bottom:1rem}
-  .card h2,.card h3{margin:0 0 .6rem;font-size:.95rem;color:var(--accent);letter-spacing:0}
-  p.sub{text-wrap:pretty}.nota{text-wrap:pretty}.drop p{text-wrap:balance}
-  .drop{border:2px dashed var(--line);border-radius:10px;padding:2.5rem 1rem;text-align:center;background:#fafbfc;cursor:pointer;transition:border-color .15s}
-  .drop.ativo{border-color:var(--accent);background:#eef7fa}
-  .drop input[type="file"]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);border:0}
-  .drop span{color:var(--muted)}
-  .drop strong{color:var(--ink)}
-  .btn{border:none;border-radius:8px;padding:.6rem 1rem;font-weight:600;cursor:pointer;font-family:inherit;font-size:.9rem;transition:filter .1s}
-  .btn:hover{filter:brightness(1.05)}
-  .btn:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
-  .btn.primario{background:var(--accent);color:#fff}
-  .btn.primario:disabled{opacity:.55;cursor:not-allowed;filter:none}
-  .btn.secundario{background:#fff;border:1px solid var(--line);color:var(--ink)}
-  .btn.links{background:none;border:none;color:var(--accent);padding:0}
-  .btn-group{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
-  .tabela-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin-top:.75rem;max-height:340px;padding:.35rem}
-  table{width:100%;border-collapse:collapse;font-size:.85rem}
-  th,td{padding:.5rem .6rem;text-align:left;border-bottom:1px solid var(--line)}
-  th{background:#f8fafc;color:var(--muted);font-weight:700;position:sticky;top:0;z-index:1}
-  td.num{text-align:right}
-  td.status{width:130px}
-  .chip{display:inline-block;padding:.1rem .5rem;border-radius:10px;font-size:.75rem;font-weight:700}
-  .chip.ok{background:#ecfdf5;color:var(--ok)}
-  .chip.erro{background:#fef2f2;color:var(--erro)}
-  .chip.warn{background:#fffbeb;color:var(--warn)}
-  .resumo{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem}
-  .resumo .item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.7rem 1rem;min-width:110px}
-  .resumo .v{font-size:1.4rem;font-weight:800;color:var(--ink)}
-  .resumo .l{color:var(--muted);font-size:.78rem}
-  .alertas{margin-top:.75rem}
-  .alerta{display:flex;gap:.5rem;padding:.55rem .7rem;border-radius:8px;margin-bottom:.4rem;background:#fff;border:1px solid var(--line)}
-  .alerta.warn{background:#fffbeb}
-  .alerta.erro{background:#fef2f2}
-  .alerta strong{color:inherit}
-  .alerta .icone{width:20px;text-align:center}
-  .json-box{background:#0f172a;color:#e2e8f0;border-radius:8px;padding:.8rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.75rem;overflow-x:auto;max-height:220px;overflow-y:auto}
-  .aviso-geral{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;border-radius:8px;padding:.8rem;font-size:.88rem;margin-bottom:.75rem}
-  .nota{color:var(--muted);font-size:.8rem;margin-top:.5rem}
-  .oculto{display:none}
-  .linha-erro td{background:#fef2f2}
-  .linha-ok td{background:#ecfdf5}
-  a{color:var(--accent);text-decoration:none}
-  a:hover{text-decoration:underline}
+/* Hallmark · genre: editorial · theme: Garden · tool page beside the dossier
+ * answered F15: the importer is a 900px form measure, not a second page container; the dossier keeps 1440px
+ * the importer keeps its markup and behaviour; only the surface is dressed to match */
+@import url("../tokens.css");
+@import url("../base.css");
+
+:root {
+  --bg: var(--color-paper-2);
+  --card: var(--color-paper);
+  --ink: var(--color-ink);
+  --muted: var(--color-muted);
+  --accent: var(--color-accent);
+  --line: var(--color-rule);
+  --ok: var(--color-success);
+  --warn: var(--color-clay);
+  --erro: var(--color-error);
+}
+* { box-sizing: border-box; }
+body { min-height: 100vh; background: var(--color-paper); padding: var(--space-lg) var(--gutter) var(--space-3xl); }
+main { max-width: 900px; margin: 0 auto; }
+.header { display: flex; align-items: baseline; gap: var(--space-sm); flex-wrap: wrap; padding-bottom: var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-ink); margin-bottom: var(--space-xl); }
+.logo { font-family: var(--font-display); font-weight: 600; font-size: var(--text-lg); letter-spacing: var(--tracking-display); color: var(--color-ink); }
+.tag { color: var(--muted); font-size: var(--text-xs); }
+.voltar { margin-left: auto; font-size: var(--text-sm); font-weight: 600; color: var(--color-accent); text-decoration: underline; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); border: 0; white-space: nowrap; }
+h1 { max-width: 24ch; margin: 0 0 var(--space-xs); font-size: var(--text-2xl); line-height: 1.1; }
+p.sub { max-width: 70ch; color: var(--color-ink-2); font-size: var(--text-md); margin: 0 0 var(--space-xl); line-height: 1.55; }
+.card { background: var(--color-paper-2); border: 0; padding: var(--space-lg); margin-bottom: var(--space-lg); }
+.card h2, .card h3 { max-width: none; margin: 0 0 var(--space-sm); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; letter-spacing: 0; color: var(--color-ink); }
+.nota { max-width: 78ch; color: var(--muted); font-size: var(--text-sm); margin-top: var(--space-sm); line-height: 1.5; }
+.drop { border: 1px dashed var(--color-rule-2); padding: var(--space-2xl) var(--space-md); text-align: center; background: var(--color-paper); cursor: pointer; transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
+.drop.ativo { border-color: var(--color-accent); background: var(--tint-moss); }
+.drop input[type="file"] { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); border: 0; }
+.drop span { color: var(--muted); }
+.drop strong { color: var(--color-ink); }
+.drop:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: var(--rule-hair) solid var(--color-ink); padding: 0 var(--space-lg); font-family: var(--font-body); font-weight: 600; cursor: pointer; font-size: var(--text-sm); background: transparent; color: var(--color-ink); transition: background-color var(--dur-short) var(--ease-out); }
+.btn:hover { background: var(--color-paper-3); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.btn.primario { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+.btn.primario:hover { background: var(--color-ink-2); }
+.btn.primario:active { background: var(--color-ink-2); }
+.btn.primario:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn.secundario { background: var(--color-paper); border-color: var(--color-rule-2); color: var(--color-ink); }
+.btn.links { min-height: 44px; background: none; border-color: transparent; color: var(--color-accent); padding: 0 var(--space-xs); text-decoration: underline; }
+.btn-group { display: flex; gap: var(--space-xs); flex-wrap: wrap; margin-top: var(--space-md); }
+.tabela-wrap { overflow-x: auto; border-top: var(--rule-hair) solid var(--color-ink); margin-top: var(--space-md); max-height: 340px; }
+table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+th, td { padding: var(--space-xs) var(--space-sm); text-align: left; border-bottom: var(--rule-hair) solid var(--color-rule); }
+th { background: var(--color-paper-2); color: var(--muted); font-weight: 600; position: sticky; top: 0; z-index: 1; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.status { width: 130px; }
+.chip { display: inline-block; padding: var(--space-3xs) var(--space-xs); border: var(--rule-hair) solid var(--line); font-size: var(--text-xs); font-weight: 600; }
+.chip.ok { background: var(--tint-moss); color: var(--color-success); border-color: var(--color-success); }
+.chip.erro { background: var(--tint-error); color: var(--erro); border-color: var(--erro); }
+.chip.warn { background: var(--tint-clay); color: var(--warn); border-color: var(--warn); }
+.resumo { display: flex; gap: var(--space-sm); flex-wrap: wrap; margin-bottom: var(--space-md); }
+.resumo .item { background: var(--color-paper); border: var(--rule-hair) solid var(--line); padding: var(--space-sm) var(--space-md); min-width: 110px; }
+.resumo .v { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 600; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.resumo .l { color: var(--muted); font-size: var(--text-xs); }
+.alertas { margin-top: var(--space-md); }
+.alerta { display: flex; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); margin-bottom: var(--space-2xs); background: var(--color-paper-2); border: var(--rule-hair) solid var(--line); font-size: var(--text-sm); }
+.alerta.warn { background: var(--tint-clay); }
+.alerta.erro { background: var(--tint-error); }
+.alerta strong { color: inherit; }
+.alerta .icone { width: 20px; text-align: center; }
+.json-box { background: var(--color-ink); color: var(--color-paper); padding: var(--space-sm); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--text-xs); overflow: auto; max-height: 220px; }
+.aviso-geral { background: var(--tint-clay); border: var(--rule-hair) solid var(--color-clay); color: var(--color-ink); padding: var(--space-sm); font-size: var(--text-sm); margin-bottom: var(--space-md); }
+.oculto { display: none; }
+.linha-erro td { background: var(--tint-error); }
+.linha-ok td { background: var(--tint-moss); }
+a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 0.16em; }
+a:hover { color: var(--color-ink); }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em; background: var(--color-paper-3); padding: 1px var(--space-2xs); }
+@media (max-width: 640px) {
+  body { padding: var(--space-md) var(--space-md) var(--space-2xl); }
+  .voltar { margin-left: 0; }
+  .card { padding: var(--space-md); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drop { transition: none; }
+}
+
 </style>
 </head>
 <body>
 <main>
   <div class="header">
-    <div class="logo">SiteGenesis</div>
-    <div class="tag">Gênesis Rio Doce 2026 · ferramenta de importação</div>
-    <a class="voltar" href="../index.html">← Voltar ao diagnóstico</a>
+    <div class="logo">Gênesis Rio Doce</div>
+    <div class="tag">SiteGenesis, ferramenta de importação</div>
+    <a class="voltar" href="../index.html">Voltar ao diagnóstico</a>
   </div>
 
   <h1>Importar consolidado do diagnóstico</h1>
   <p class="sub">Faça upload do arquivo que o professor enviou após a análise em <strong>R ou SPSS</strong>. A ferramenta lê o arquivo, valida e gera o JSON que o site publica. <strong>Nada sai do seu navegador.</strong></p>
 
   <div class="card">
-    <h2>Passo 1 — Enviar o arquivo</h2>
+    <h2>Passo 1: enviar o arquivo</h2>
     <div class="drop" id="drop" role="button" tabindex="0" aria-label="Solte ou selecione o arquivo CSV ou Excel">
-      <p style="margin:0 0 .4rem"><strong>Arraste o CSV ou Excel aqui</strong> · ou clique para selecionar</p>
-      <p style="margin:0;color:var(--muted);font-size:.85rem">Aceito: .csv · .xlsx · .xls · primeira aba da planilha</p>
+      <p style="margin:0 0 .4rem"><strong>Arraste o CSV ou Excel aqui</strong>, ou clique para selecionar</p>
+      <p style="margin:0;color:var(--muted);font-size:.85rem">Aceito .csv, .xlsx, .xls; lê a primeira aba da planilha</p>
       <input type="file" id="arquivo" accept=".csv,.xlsx,.xls" aria-hidden="true" tabindex="-1">
     </div>
     <p class="nota">O arquivo deve ter as colunas <code>municipio</code>, <code>indicador</code>, <code>valor</code>, <code>n</code>, <code>data_referencia</code>, <code>fonte_primaria</code> (e opcionalmente <code>unidade</code>).</p>
   </div>
 
   <div class="card oculto" id="resumo-card">
-    <h2>Passo 2 — Conferir o resultado</h2>
+    <h2>Passo 2: conferir o resultado</h2>
     <div class="resumo" id="resumo"></div>
     <div class="alertas" id="alertas"></div>
     <div class="tabela-wrap oculto" id="tabela-wrap">
@@ -103,12 +136,12 @@
   </div>
 
   <div class="card">
-    <h2>Passo 3 — Publicar no site</h2>
+    <h2>Depois do upload: publicar no site</h2>
     <ol style="margin:.3rem 0 .4rem 1.2rem;color:var(--muted);font-size:.88rem;line-height:1.7">
       <li>Baixe o <code>diagnostico.json</code>.</li>
       <li>Substitua o arquivo <code>site/dados/diagnostico.json</code> no repositório pelo JSON baixado.</li>
       <li>Faça <code>git add site/dados/diagnostico.json</code>, <code>git commit</code> e <code>git push</code>.</li>
-      <li>O GitHub Pages atualiza automaticamente e a aba "Diagnóstico preliminar" exibe os valores.</li>
+      <li>O GitHub Pages atualiza automaticamente e a aba “Diagnóstico preliminar” exibe os valores.</li>
     </ol>
     <div class="aviso-geral">Lembrete: publique apenas dados agregados, com <em>n</em> e data de referência. Nunca publique respostas individuais dos questionários.</div>
   </div>
@@ -213,7 +246,7 @@ const processar = async (arquivo)=>{
     } else if(arquivo.name.toLowerCase().endsWith(".xlsx")||arquivo.name.toLowerCase().endsWith(".xls")){
       try{ await carregarXLSX(); }
       catch(e){
-        $("status").innerHTML = '<span style="color:#dc2626">Não foi possível carregar o leitor de Excel. Salve a planilha como CSV e envie novamente.</span>';
+        $("status").innerHTML = '<span style="color:var(--erro)">Não foi possível carregar o leitor de Excel. Salve a planilha como CSV e envie novamente.</span>';
         return;
       }
       const buffer = await arquivo.arrayBuffer();
@@ -230,7 +263,7 @@ const processar = async (arquivo)=>{
     const necessario = ["municipio","indicador","valor","n","data_referencia","fonte_primaria"];
     const faltando = necessario.filter(c=>!(c in mapa));
     if(faltando.length){
-      $("status").innerHTML = '<span style="color:#dc2626">Colunas obrigatórias faltando: '+faltando.join(", ")+".</span>";
+      $("status").innerHTML = '<span style="color:var(--erro)">Colunas obrigatórias faltando: '+faltando.join(", ")+".</span>";
       return;
     }
 
@@ -342,7 +375,7 @@ const processar = async (arquivo)=>{
     $("botoes").classList.remove("oculto");
     $("status").textContent = podeBaixar ? "Pronto. Confira a prévia e baixe o JSON." : "Há erros a corrigir antes de gerar o JSON.";
   } catch(e){
-    $("status").innerHTML = '<span style="color:#dc2626">Erro ao processar: '+esc(e.message)+".</span>";
+    $("status").innerHTML = '<span style="color:var(--erro)">Erro ao processar: '+esc(e.message)+".</span>";
   }
 };
 

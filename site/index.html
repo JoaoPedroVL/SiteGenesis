@@ -3,223 +3,312 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ecossistema Rio Doce — Gênesis 2026</title>
+<title>Ecossistema Rio Doce: Gênesis 2026</title>
 <meta name="description" content="Diagnóstico documental preliminar do ecossistema de empreendedorismo e inovação da Microrregião Rio Doce (ES). Dados por município: população, PIB, empresas, emprego e atores.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Vollkorn:wght@600&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#0f172a;
-    --bg-2:#111c33;
-    --card:#ffffff;
-    --ink:#16202f;
-    --muted:#5b6b80;
-    --line:#e2e8f0;
-    --accent:#0e7490;
-    --accent-2:#155e75;
-    --accent-soft:#ecfeff;
-    --gold:#b45309;
-    --gold-soft:#fffbeb;
-    --ok:#047857;
-    --radius:14px;
-    --shadow:0 10px 30px rgba(15,23,42,.16);
-    --max:1120px;
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#eef2f6;color:var(--ink);line-height:1.55}
-  a{color:var(--accent-2)}
-  a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #0ea5e9;outline-offset:2px;border-radius:6px}
-  .wrap{max-width:var(--max);margin:0 auto;padding:0 1rem}
+/* Hallmark · shape: Dossier (Long Document with a contents rail) · genre: editorial · theme: Garden (deal 3/3, seed institutional-diagnostic-report-entrepreneurship-eddc·e693f89f·2026-12-07·r0) · redesign: full
+ * hero: Stage, reversed (head 7, index 4) · nav: masthead over a contents rail · footer: colophon · imagery: none, figures set in type · signature: the six municipalities as a live cover index, the selected one in leaf green
+ * axes: light/roman-serif/chromatic-green · posture: restrained · contrast: pass · fold: pass · v2.0.0
+ * answered 77: a single dense ruled document, not a landing strip
+ * finish-review: subagent · 8 findings · 8 resolved · no open FAIL/REFLEX */
+/* Hallmark · reworded "Microrregião Rio Doce" to the chapter name in each panel head ("Panorama › Visão geral") · finish review 3; the region stays on the cover, the breadcrumb and the controls band */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V4 · weakest: E, the data tables crowd their chapter; the cover index and one head per chapter now carry the first look */
+/* Hallmark · copy: verbatim · the study's title, labels and source lines are quoted from the report */
+@import url("./tokens.css");
+@import url("./base.css");
 
-  /* Header */
-  header.top{background:linear-gradient(135deg,#0f172a 0%,#12304a 55%,#0e7490 130%);color:#fff;padding:2.2rem 0 1.8rem;position:relative;overflow:hidden}
-  header.top::after{content:"";position:absolute;inset:0;background:radial-gradient(600px 220px at 85% 0%,rgba(14,165,233,.22),transparent 70%);pointer-events:none}
-  .marca{display:flex;align-items:center;gap:.7rem;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:#a5d8e6;font-weight:700}
-  .marca .ponto{width:9px;height:9px;border-radius:50%;background:#22d3ee;box-shadow:0 0 0 4px rgba(34,211,238,.18)}
-  header.top h1{margin:.5rem 0 .35rem;font-size:clamp(1.55rem,4vw,2.4rem);line-height:1.15;letter-spacing:-.02em}
-  header.top p.lead{margin:0;max-width:70ch;color:#d7e6ee;font-size:clamp(.95rem,2.2vw,1.05rem);text-wrap:pretty}
-  .selo{display:inline-flex;align-items:center;gap:.45rem;margin-top:1.1rem;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.45);color:#fde68a;padding:.35rem .8rem;border-radius:999px;font-size:.78rem;font-weight:600}
-  .selo::before{content:"";width:7px;height:7px;border-radius:50%;background:#fbbf24}
+/* ---------- shell ---------- */
+html { scroll-behavior: smooth; }
+body { background: var(--color-paper); color: var(--color-ink); }
+.wrap { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 0.18em; }
+a:hover { color: var(--color-ink); }
+p { color: inherit; }
+strong, b { font-weight: 600; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: var(--space-md); top: calc(-1 * var(--space-3xl)); z-index: var(--z-toast); padding: var(--space-xs) var(--space-md); background: var(--color-ink); color: var(--color-paper); font-size: var(--text-sm); }
+.skip:focus-visible { top: var(--space-md); }
 
-  /* Controles */
-  .controles{background:var(--bg-2);border-top:1px solid rgba(255,255,255,.06);padding:1rem 0}
-  .controles .wrap{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;justify-content:space-between}
-  .campo-regiao{display:flex;flex-direction:column;gap:.3rem;min-width:min(320px,100%)}
-  .campo-regiao label{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:#93a9bd;font-weight:700}
-  .campo-regiao select{appearance:none;background:#0b1324 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23a5d8e6' viewBox='0 0 16 16'><path d='M4 6l4 4 4-4'/></svg>") no-repeat right .8rem center;color:#fff;border:1px solid #2b4160;border-radius:10px;padding:.7rem 2.4rem .7rem .9rem;font:inherit;font-size:1rem;font-weight:600;cursor:pointer}
-  .resumo-topo{display:flex;gap:1.4rem;flex-wrap:wrap;color:#cfe3ee;font-size:.85rem}
-  .resumo-topo strong{display:block;color:#fff;font-size:1.05rem}
+/* ---------- masthead ---------- */
+.top { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.top .wrap { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); min-height: 72px; padding-block: var(--space-sm); }
+.marca { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--text-lg); line-height: 1.1; letter-spacing: var(--tracking-display); }
+.marca span { display: block; margin-top: var(--space-2xs); font-family: var(--font-body); font-size: var(--text-xs); font-weight: 400; letter-spacing: 0; color: var(--color-muted); }
+.topo-meta { margin: 0; font-size: var(--text-sm); color: var(--color-muted); text-align: right; }
 
-  /* Tabs */
-  .tabs-wrap{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(15,23,42,.05)}
-  .tabs{display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:thin;padding:.35rem 0}
-  .tabs button{flex:0 0 auto;background:none;border:none;border-bottom:3px solid transparent;padding:.75rem .64rem;font:inherit;font-size:.88rem;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
-  .tabs button:hover{color:var(--accent-2);background:#f8fafc}
-  .tabs button[aria-selected="true"]{color:var(--accent-2);border-bottom-color:var(--accent)}
+/* ---------- cover ---------- */
+.capa { display: grid; align-items: center; min-height: calc(100svh - 72px); padding-block: var(--space-3xl); }
+.capa-grid { display: grid; grid-template-columns: minmax(0, 5.5fr) minmax(0, 4.5fr); gap: var(--gap-columns); align-items: center; }
+.capa-texto { min-width: 0; }
+.capa h1 { max-width: 18ch; font-size: clamp(2.5rem, 4.3vw, 4.25rem); line-height: 1.02; }
+.capa .lead { max-width: 46ch; margin-top: var(--space-lg); color: var(--color-ink-2); }
+.capa-acoes { margin-top: var(--space-xl); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 var(--space-lg); border: var(--rule-hair) solid var(--color-ink); border-radius: 2px; background: var(--color-ink); color: var(--color-paper); font-family: var(--font-body); font-size: var(--text-md); font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.btn:hover { background: var(--color-ink-2); color: var(--color-paper); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
+.selo { max-width: 44ch; margin: var(--space-xl) 0 0; padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); font-size: var(--text-sm); color: var(--color-ink-2); }
 
-  main{padding:1.6rem 0 4rem}
-  .painel{animation:fade .22s ease}
-  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.indice-capa { margin: 0; border-top: var(--rule-hair) solid var(--color-ink); padding-top: var(--space-sm); min-width: 0; }
+.indice-capa figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); font-size: var(--text-xs); color: var(--color-muted); }
+.indice-capa ol { margin: var(--space-xs) 0 0; padding: 0; list-style: none; }
+.indice-mun { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-md); width: 100%; min-height: 44px; padding: var(--space-2xs) 0; border: 0; border-bottom: var(--rule-hair) solid var(--color-rule); background: none; color: var(--color-ink); font: inherit; text-align: left; cursor: pointer; }
+.indice-mun .mun { font-family: var(--font-display); font-weight: 600; font-size: var(--text-lg); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.indice-mun .pop { font-size: var(--text-sm); color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
+.indice-mun:hover { color: var(--color-accent); }
+.indice-mun.is-sel { color: var(--color-accent); }
+.indice-mun.is-sel .mun { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.14em; }
+.indice-mun:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.indice-total { margin: var(--space-sm) 0 0; padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--color-ink); font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; }
+.indice-total button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-md); width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--color-ink); font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; text-align: left; cursor: pointer; }
+.indice-total button:hover { color: var(--color-accent); }
+.indice-total button.is-sel { color: var(--color-accent); }
+.indice-total button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.indice-total .pop { font-family: var(--font-body); font-size: var(--text-sm); font-weight: 400; color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
 
-  .grid{display:grid;gap:1rem}
-  .grid.k4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-  .grid.k3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-  .grid.k2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-  .grid.duplo{grid-template-columns:repeat(2,minmax(0,1fr))}
-  @media (max-width:760px){ .grid.duplo{grid-template-columns:1fr} }
+/* ---------- recorte territorial ---------- */
+.controles { background: var(--color-ink); color: var(--color-paper); }
+.controles .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) auto; gap: var(--gap-columns); align-items: end; padding-block: var(--space-xl); }
+.campo-regiao { display: flex; flex-direction: column; gap: var(--space-xs); min-width: 0; }
+.campo-regiao label { font-size: var(--text-sm); color: var(--color-accent-2); }
+.campo-regiao select { width: 100%; min-height: 48px; padding: 0 var(--space-md); border: var(--rule-hair) solid var(--color-rule-2); border-radius: 2px; background: var(--color-ink); color: var(--color-paper); font-family: var(--font-body); font-size: var(--text-md); font-weight: 500; cursor: pointer; }
+.campo-regiao select option { background: var(--color-paper); color: var(--color-ink); }
+.campo-regiao select:hover { border-color: var(--color-accent-2); }
+.campo-regiao select:focus-visible { outline: 2px solid var(--color-accent-2); outline-offset: 2px; }
+.resumo-topo { display: flex; flex-wrap: wrap; gap: var(--space-md) var(--gap-columns); align-items: end; min-width: 0; }
+.resumo-topo div { min-width: 0; }
+.resumo-topo span { display: block; font-size: var(--text-xs); color: var(--color-rule-2); }
+.resumo-topo strong { display: block; margin-top: var(--space-3xs); font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-paper); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.btn-relatorio { min-height: 48px; padding: 0 var(--space-lg); border: var(--rule-hair) solid var(--color-rule-2); border-radius: 2px; background: transparent; color: var(--color-paper); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.controles :focus-visible { outline-color: var(--color-accent-2); }
+.btn-relatorio:hover { background: var(--color-ink-2); }
+.btn-relatorio:active { transform: translateY(1px); }
+.btn-relatorio:disabled { opacity: 0.55; cursor: not-allowed; }
 
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.15rem 1.2rem;box-shadow:0 1px 2px rgba(15,23,42,.04)}
-  .card h2{margin:0 0 .2rem;font-size:1.08rem;letter-spacing:-.01em}
-  .card h3{margin:1.2rem 0 .5rem;font-size:.95rem;color:var(--accent-2)}
-  .card h3:first-child{margin-top:0}
-  .card p{margin:.45rem 0}
-  .card .sub{color:var(--muted);font-size:.86rem}
-  .glossario{display:grid;grid-template-columns:max-content 1fr;gap:.55rem 1.1rem;margin:.7rem 0 0;font-size:.9rem}
-  .glossario dt{font-weight:800;color:var(--accent-2)}
-  .glossario dd{margin:0;color:var(--ink)}
-  @media (max-width:560px){ .glossario{grid-template-columns:1fr;gap:.15rem} .glossario dd{margin:0 0 .65rem} }
+/* ---------- dossier ---------- */
+main { display: block; }
+.dossie { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: var(--gap-columns); padding-block: var(--space-3xl) var(--space-4xl); align-items: start; }
+.sumario { position: sticky; top: var(--space-xl); min-width: 0; }
+.sumario-titulo { max-width: none; margin: 0 0 var(--space-sm); padding-bottom: var(--space-xs); border-bottom: var(--rule-hair) solid var(--color-ink); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 400; line-height: 1.5; letter-spacing: 0; color: var(--color-muted); }
+.tabs-wrap { background: none; border: 0; position: static; box-shadow: none; }
+.tabs { display: flex; flex-direction: column; overflow: visible; padding: 0; }
+#tabs-secoes { counter-reset: cap; }
+.tabs button { display: flex; align-items: baseline; gap: var(--space-sm); width: 100%; padding: var(--space-sm) 0; border: 0; border-bottom: var(--rule-hair) solid var(--color-rule); background: none; color: var(--color-ink-2); font-family: var(--font-body); font-size: var(--text-md); font-weight: 500; text-align: left; white-space: normal; cursor: pointer; }
+#tabs-secoes button::before { counter-increment: cap; content: counter(cap, decimal-leading-zero); flex: 0 0 2.2ch; font-size: var(--text-xs); font-weight: 400; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.tabs button:hover { color: var(--color-ink); }
+.tabs button[aria-selected="true"] { color: var(--color-accent); font-weight: 600; }
+.tabs button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.tabs.secundarias { flex-direction: column; margin-top: var(--space-md); padding-top: 0; border-top: 0; }
+.tabs.secundarias button { padding: var(--space-2xs) 0 var(--space-2xs) var(--space-lg); border-bottom: 0; font-size: var(--text-sm); color: var(--color-muted); }
+.tabs.secundarias button[aria-selected="true"] { color: var(--color-accent); }
+.tabs-hint { margin: var(--space-md) 0 0; font-size: var(--text-xs); color: var(--color-muted); }
 
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.05rem 1.15rem;position:relative;overflow:hidden}
-  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
-  .kpi .rotulo{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
-  .kpi .valor{font-size:1.65rem;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:.25rem 0 .15rem}
-  .kpi .nota{font-size:.78rem;color:var(--muted)}
-  .kpi.dourado::before{background:var(--gold)}
+.conteudo { min-width: 0; }
+.painel-cab { margin: 0 0 var(--space-xl); padding-bottom: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-ink); }
+.painel-cab .breadcrumb { margin: 0; font-size: var(--text-sm); color: var(--color-muted); }
+.painel-cab h2 { max-width: 20ch; margin: var(--space-2xs) 0 0; font-size: var(--text-display-s); line-height: 1.02; scroll-margin-top: var(--space-3xl); }
+.painel-cab h2:focus { outline: none; }
+.painel { animation: none; }
 
-  .tabela-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
-  table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:520px}
-  caption{text-align:left;padding:.8rem .9rem .2rem;font-weight:700;font-size:.92rem}
-  th,td{padding:.62rem .75rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
-  thead th{background:#f1f5f9;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:#475569;white-space:nowrap}
-  tbody tr:last-child td{border-bottom:none}
-  tbody tr:hover{background:#f8fafc}
-  tbody tr.sel{background:#ecfeff;box-shadow:inset 3px 0 0 var(--accent)}
-  tbody tr.sel:hover{background:#e0f7fb}
-  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-  tfoot td{background:#f8fafc;font-weight:700;border-top:2px solid var(--line)}
+/* ---------- cards become ruled sections ---------- */
+.card { padding-block: var(--space-xl); border-top: var(--rule-hair) solid var(--color-rule); }
+.card:first-child { border-top: 0; padding-top: 0; }
+.card h3 { max-width: 42ch; margin: 0 0 var(--space-sm); font-size: var(--text-title); line-height: 1.15; }
+.card h4 { max-width: 60ch; margin: var(--space-lg) 0 var(--space-2xs); font-family: var(--font-body); font-size: var(--text-md); font-weight: 600; line-height: 1.4; color: var(--color-ink); }
+.card p { max-width: 70ch; margin: 0 0 var(--space-sm); color: var(--color-ink-2); }
+.card p:last-child { margin-bottom: 0; }
+.card .sub { max-width: 70ch; font-size: var(--text-sm); color: var(--color-muted); }
+.card ul.lista, .card .glossario, .card .tabela-wrap, .card .barras { margin-top: var(--space-sm); }
+.duas-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); }
+.divisor { height: 0; margin: var(--space-xl) 0; border-top: var(--rule-hair) solid var(--color-rule); }
+.grid { display: grid; gap: var(--gap-columns); }
+.grid.k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grid.k3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid.k2, .grid.duplo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid > .card { padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
+.grid > .card:first-child { border-top: var(--rule-hair) solid var(--color-rule); padding-top: var(--space-md); }
 
-  /* Barras comparativas */
-  .barras{display:flex;flex-direction:column;gap:.4rem;margin:.6rem 0 .2rem}
-  .bar-row{display:grid;grid-template-columns:132px 1fr 104px;gap:.65rem;align-items:center;font-size:.84rem}
-  .bar-row .nome{font-weight:600;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .bar-row.sel .nome{color:var(--accent-2)}
-  .bar-track{display:block;background:#eef2f6;border-radius:7px;height:15px;overflow:hidden}
-  .bar-fill{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#0e7490,#22d3ee);min-width:2px}
-  .bar-row.sel .bar-fill{background:linear-gradient(90deg,#b45309,#f59e0b)}
-  .bar-row .val{text-align:right;font-variant-numeric:tabular-nums;color:#475569;white-space:nowrap}
-  .bar-row.sel .val{color:#92400e;font-weight:700}
-  .posicao{display:inline-flex;align-items:center;gap:.35rem;background:#ecfeff;border:1px solid #a5f3fc;color:#155e75;border-radius:999px;font-size:.78rem;font-weight:700;padding:.2rem .6rem}
-  @media (max-width:520px){
-    .bar-row{grid-template-columns:96px 1fr 88px;font-size:.78rem;gap:.45rem}
-  }
+/* ---------- figures ---------- */
+.kpi { min-width: 0; padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-ink); }
+.kpi .rotulo { font-size: var(--text-sm); color: var(--color-muted); }
+.kpi .valor { margin: var(--space-2xs) 0; font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 600; line-height: 1; letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+.kpi .nota { margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-ink-2); }
+.kpi .nota + .nota { margin-top: var(--space-2xs); }
+.kpi.dourado { border-top-color: var(--color-accent); }
+.nota--alerta, .nota--alerta strong, .alerta { color: var(--color-clay); }
 
-  .fonte{font-size:.78rem;color:var(--muted);margin:.55rem 0 0}
-  .nota-metodologica{background:var(--gold-soft);border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:10px;padding:.8rem .95rem;font-size:.86rem;color:#78350f;margin-top:1rem}
-  .nota-metodologica strong{color:#92400e}
-  .aviso-geral{background:var(--accent-soft);border:1px solid #a5f3fc;border-left:4px solid #06b6d4;border-radius:10px;padding:.85rem .95rem;font-size:.86rem;color:#155e75}
+/* ---------- tables ---------- */
+.tabela-wrap { max-width: 100%; overflow-x: auto; border-top: var(--rule-hair) solid var(--color-ink); }
+.tabela-wrap:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: var(--text-sm); }
+caption { padding: var(--space-xs) 0 var(--space-sm); text-align: left; font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); }
+th, td { padding: var(--space-sm) var(--space-md) var(--space-sm) 0; border-bottom: var(--rule-hair) solid var(--color-rule); text-align: left; vertical-align: top; }
+thead th { font-weight: 600; color: var(--color-muted); white-space: nowrap; }
+tbody tr:hover { background: var(--color-paper-2); }
+tbody tr.sel { background: var(--tint-moss); }
+tbody tr.sel td:first-child { font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tfoot td { border-top: var(--rule-hair) solid var(--color-ink); border-bottom: 0; font-weight: 600; }
+tbody tr:last-child td { border-bottom: var(--rule-hair) solid var(--color-rule); }
 
-  ul.lista{margin:.4rem 0 .2rem;padding-left:1.15rem}
-  ul.lista li{margin:.35rem 0}
-  .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0}
-  .chip{display:inline-block;background:#eef2f7;border:1px solid #dbe4ee;color:#334155;font-size:.78rem;padding:.22rem .6rem;border-radius:999px;font-weight:600}
-  .chip.verde{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
-  .chip.ambar{background:#fffbeb;border-color:#fde68a;color:#92400e}
+/* ---------- notes and actions ---------- */
+.fonte { margin: var(--space-sm) 0 0; max-width: 78ch; font-size: var(--text-xs); color: var(--color-muted); }
+.nota-metodologica, .aviso-geral { margin-top: var(--space-md); padding: var(--space-md); border: var(--rule-hair) solid var(--color-rule); font-size: var(--text-sm); color: var(--color-ink-2); }
+.nota-metodologica { background: var(--tint-clay); }
+.aviso-geral { background: var(--tint-moss); }
+.nota-metodologica strong, .aviso-geral strong { color: var(--color-ink); }
+.acao { margin-top: var(--space-sm); max-width: 72ch; padding: var(--space-md); border: var(--rule-hair) solid var(--color-rule-2); background: var(--tint-moss); font-size: var(--text-md); color: var(--color-ink); }
+.link-importe { margin-left: var(--space-xs); color: var(--color-accent); text-decoration: underline; }
 
-  .ator{border:1px solid var(--line);border-radius:10px;padding:.75rem .85rem;margin:.5rem 0;background:#fbfdff}
-  .ator strong{display:block;font-size:.93rem;color:var(--accent-2)}
-  .ator span{font-size:.86rem;color:#334155}
+ul.lista { margin: 0; padding-left: 1.2em; }
+ul.lista li { margin: var(--space-2xs) 0; max-width: 74ch; color: var(--color-ink-2); }
+ul.lista li strong { color: var(--color-ink); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); margin: var(--space-sm) 0; }
+.chip { padding-bottom: var(--space-3xs); border-bottom: var(--rule-hair) solid var(--color-rule-2); font-size: var(--text-sm); color: var(--color-ink-2); }
+.chip.verde { border-bottom-color: var(--color-accent); color: var(--color-accent); }
+.chip.ambar { border-bottom-color: var(--color-clay); color: var(--color-clay); }
 
-  .acao{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:.85rem .95rem;font-size:.9rem;color:#14532d;margin-top:.5rem}
-  .acao strong{color:#166534}
+.ator { display: grid; gap: var(--space-2xs); align-self: start; padding: var(--space-sm) 0; border-bottom: var(--rule-hair) solid var(--color-rule); background: none; }
+.ator strong { font-family: var(--font-display); font-size: var(--text-md); font-weight: 600; color: var(--color-ink); }
+.ator span { font-size: var(--text-sm); color: var(--color-ink-2); }
 
-  .duas-col{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
-  .divisor{height:1px;background:var(--line);margin:1rem 0}
+.badge-status { display: inline-block; padding: var(--space-3xs) var(--space-xs); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; background: var(--color-paper-2); font-size: var(--text-xs); font-weight: 600; color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
+.badge-status.confirmado { background: var(--tint-moss); border-color: var(--color-rule-2); color: var(--color-ink); }
+.badge-status.parcial { background: var(--tint-clay); border-color: var(--color-rule-2); color: var(--color-ink); }
+.badge-status.lacuna { background: var(--tint-error); border-color: var(--color-rule); color: var(--color-ink); }
+.badge-status.pendente { background: var(--color-paper-2); }
+.legenda-evidencia .legenda-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-columns); margin-top: var(--space-md); }
+.legenda-evidencia .item { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); }
+.legenda-evidencia p { margin: 0; font-size: var(--text-sm); color: var(--color-muted); line-height: 1.45; }
 
-  .badge-status{display:inline-flex;align-items:center;gap:.35rem;font-size:.72rem;font-weight:700;padding:.2rem .55rem;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
-  .badge-status.confirmado{background:#ecfdf5;color:#047857}
-  .badge-status.parcial{background:#fffbeb;color:#b45309}
-  .badge-status.lacuna{background:#fef2f2;color:#b91c1c}
-  .badge-status.pendente{background:#f1f5f9;color:#475569}
-  .legenda-evidencia .legenda-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem 1.4rem;margin-top:.5rem}
-  .legenda-evidencia .item{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem}
-  .legenda-evidencia p{margin:0;font-size:.85rem;color:var(--muted);line-height:1.45}
+/* ---------- bars ---------- */
+.barras { display: flex; flex-direction: column; gap: var(--space-xs); margin: var(--space-sm) 0 var(--space-2xs); }
+.bar-row { display: grid; grid-template-columns: 132px minmax(0, 1fr) 104px; gap: var(--space-sm); align-items: center; font-size: var(--text-sm); }
+.bar-row .nome { overflow: hidden; color: var(--color-ink-2); font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
+.bar-row.sel .nome { color: var(--color-accent); font-weight: 600; }
+.bar-track { display: block; height: 12px; overflow: hidden; background: var(--color-paper-3); border-radius: 1px; }
+.bar-fill { display: block; height: 100%; min-width: 2px; border-radius: 1px; background: var(--color-ink-2); }
+.bar-row.sel .bar-fill { background: var(--color-accent); }
+.bar-row .val { color: var(--color-ink-2); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.bar-row.sel .val { color: var(--color-ink); font-weight: 600; }
+.posicao { display: inline; padding-bottom: var(--space-3xs); border-bottom: var(--rule-hair) solid var(--color-rule-2); font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); }
 
-  footer.rodape{background:#0b1324;color:#8fa6ba;padding:1.8rem 0;font-size:.82rem}
-  footer.rodape .wrap{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center}
-  footer.rodape a{color:#a5d8e6}
+.glossario { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-xs) var(--gap-columns); margin: var(--space-md) 0 0; font-size: var(--text-sm); }
+.glossario dt { font-family: var(--font-display); font-weight: 600; color: var(--color-ink); }
+.glossario dd { margin: 0; color: var(--color-ink-2); }
 
-  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-  @media (max-width:640px){
-    .tabs button{padding:.7rem .6rem;font-size:.83rem}
-    .resumo-topo{gap:1rem}
-    .kpi .valor{font-size:1.4rem}
-  }
-  @media print{
-    header.top,.controles,.tabs-wrap,footer.rodape{position:static}
-    body{background:#fff}
-    .card,.kpi,.tabela-wrap{box-shadow:none}
-  }
+/* ---------- footer ---------- */
+.rodape { margin-top: var(--space-3xl); padding-block: var(--space-xl); border-top: var(--rule-hair) solid var(--color-ink); background: var(--color-paper-2); font-size: var(--text-sm); color: var(--color-ink-2); }
+.rodape .wrap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--gap-columns); }
+.rodape p { margin: 0; max-width: 70ch; }
+.rodape-marca { margin-bottom: var(--space-2xs) !important; font-family: var(--font-display); font-size: var(--text-md); font-weight: 600; color: var(--color-ink); }
+.rodape a { color: var(--color-accent); }
 
-  /* Navegação em duas fileiras */
-  .tabs.secundarias{border-top:1px solid var(--line);padding-top:0}
-  .tabs.secundarias button{font-size:.82rem;padding:.55rem .6rem}
-  .tabs-hint{display:none}
+/* ---------- report and print ---------- */
+#relatorio { display: none; }
+body.modo-relatorio #relatorio { display: block; padding-block: var(--space-2xl); }
+body.modo-relatorio .skip, body.modo-relatorio .top, body.modo-relatorio .capa, body.modo-relatorio .controles, body.modo-relatorio main, body.modo-relatorio .rodape { display: none; }
+.rel-capa { margin: 0 0 var(--space-2xl); padding-bottom: var(--space-lg); border-bottom: 2px solid var(--color-ink); }
+.rel-capa h1 { max-width: 24ch; margin: var(--space-xs) 0 var(--space-md); font-size: var(--text-display-s); }
+.rel-capa p { max-width: 70ch; color: var(--color-ink-2); }
+.rel-capa .marca-rel { margin: 0; font-size: var(--text-sm); color: var(--color-muted); }
+.rel-sec { margin: 0 0 var(--space-3xl); }
+.rel-sec > h2 { margin: 0 0 var(--space-md); padding-bottom: var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); font-size: var(--text-section); }
+.rel-sec .card:first-child { padding-top: 0; }
 
-  /* Cabeçalho do recorte no painel */
-  .painel-cab{margin:0 0 1rem}
-  .painel-cab .breadcrumb{margin:0;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
-  .painel-cab h2.painel-titulo{margin:.1rem 0 0;font-size:1.5rem;letter-spacing:-.02em;scroll-margin-top:130px}
-  .painel-cab h2.painel-titulo:focus{outline:none}
-  header.top h1,.painel-cab h2.painel-titulo,.card h2,.card h3{text-wrap:balance}
-  .card p{text-wrap:pretty}
+@media print {
+  header.top, .capa, .controles, .dossie, .rodape, .skip { display: none !important; }
+  body, body.modo-relatorio { background: var(--color-paper); }
+  body.modo-relatorio #relatorio { display: block; padding: 0; }
+  .card, .kpi, .tabela-wrap { break-inside: avoid; }
+  .rel-sec { break-before: page; }
+}
 
-  /* Export do relatório completo */
-  .btn-relatorio{background:#fff;color:var(--accent-2);border:1px solid #a5f3fc;border-radius:10px;padding:.62rem .9rem;font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;white-space:nowrap}
-  .btn-relatorio:hover{background:var(--accent-soft)}
-  #relatorio{display:none}
-  body.modo-relatorio #relatorio{display:block;padding:2rem 0 3rem}
-  body.modo-relatorio header.top,body.modo-relatorio .controles,body.modo-relatorio .tabs-wrap,body.modo-relatorio main,body.modo-relatorio footer.rodape{display:none}
-  .rel-capa{margin:0 0 2rem;padding-bottom:1rem;border-bottom:3px solid var(--accent)}
-  .rel-capa .marca-rel{margin:0;font-size:.76rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent-2);font-weight:700}
-  .rel-capa h1{margin:.35rem 0 .5rem;font-size:1.8rem;letter-spacing:-.02em}
-  .rel-capa p{margin:0;color:var(--muted);font-size:.92rem;max-width:70ch}
-  .rel-sec{margin:0 0 2.2rem}
-  .rel-sec > h2{font-size:1.15rem;margin:0 0 .8rem;padding-bottom:.35rem;border-bottom:2px solid var(--line)}
-  @media (max-width:640px){
-    header.top{padding:1.1rem 0 .9rem}
-    header.top h1{font-size:clamp(1.4rem,5.6vw,1.65rem)}
-    header.top p.lead{font-size:.88rem;line-height:1.45}
-    .selo{margin-top:.6rem;font-size:.8rem;padding:.3rem .7rem}
-    .controles{padding:.65rem 0}
-    .campo-regiao select{padding:.55rem 2.2rem .55rem .8rem;font-size:.95rem}
-    .resumo-topo{font-size:.78rem;gap:.9rem}
-    .resumo-topo strong{font-size:.95rem}
-    .btn-relatorio{font-size:.78rem;padding:.5rem .7rem}
-    .tabs{mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 20px),transparent 100%);-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 20px),transparent 100%);padding-right:1.2rem}
-    .tabs-hint{display:block;font-size:.72rem;color:var(--muted);font-weight:700;padding:.1rem 0 .4rem}
-    .painel-cab h2.painel-titulo{font-size:1.28rem}
-  }
-  @media (prefers-reduced-motion: reduce){
-    html{scroll-behavior:auto}
-    .painel{animation:none}
-  }
-  @media print{
-    body.modo-relatorio{background:#fff}
-    body.modo-relatorio #relatorio{display:block}
-  }
+/* ---------- step-downs ---------- */
+@media (max-width: 80rem) {
+  .grid.k4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .legenda-evidencia .legenda-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 64rem) {
+  .capa { min-height: auto; padding-block: var(--space-2xl); }
+  .capa-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+  .capa h1 { max-width: 20ch; }
+  .indice-capa { max-width: 34rem; }
+  .controles .wrap { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-md) var(--space-lg); }
+  .resumo-topo { grid-column: 1 / -1; order: 3; }
+  .dossie { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); padding-block: var(--space-2xl); }
+  .sumario { position: static; border-bottom: var(--rule-hair) solid var(--color-ink); padding-bottom: var(--space-sm); }
+  .sumario-titulo { border-bottom: 0; margin-bottom: var(--space-xs); }
+  .tabs { flex-direction: row; gap: var(--space-lg); overflow-x: auto; scrollbar-width: thin; }
+  .tabs button { width: auto; padding: var(--space-xs) 0; border-bottom: 2px solid transparent; border-top: 0; white-space: nowrap; }
+  #tabs-secoes button::before { display: none; }
+  .tabs button[aria-selected="true"] { border-bottom-color: var(--color-accent); }
+  .tabs.secundarias { flex-direction: row; margin-top: var(--space-2xs); gap: var(--space-md); }
+  .tabs.secundarias button { padding: var(--space-2xs) 0; }
+  .grid.k3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .duas-col { grid-template-columns: minmax(0, 1fr); }
+  .painel-cab h2 { font-size: var(--text-section); }
+  .card h3 { font-size: var(--text-xl); }
+  .topo-meta { display: none; }
+}
+@media (max-width: 48rem) {
+  .tabs { flex-wrap: wrap; overflow: visible; gap: var(--space-xs) var(--space-lg); }
+  .tabs button { min-height: 44px; padding: var(--space-xs) 0; }
+  .tabs.secundarias { flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); }
+  .tabs.secundarias button { min-height: 44px; }
+  .grid.k4, .grid.k3, .grid.k2, .grid.duplo, .legenda-evidencia .legenda-grid { grid-template-columns: minmax(0, 1fr); }
+  .controles .wrap { grid-template-columns: minmax(0, 1fr); }
+  .btn-relatorio { justify-self: start; }
+  .resumo-topo { gap: var(--space-sm) var(--space-lg); }
+  .bar-row { grid-template-columns: 92px minmax(0, 1fr) 88px; gap: var(--space-xs); }
+  .glossario { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); }
+  .glossario dd { margin-bottom: var(--space-sm); }
+  .rodape .wrap { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn, .btn-relatorio { transition: none; }
+}
+
 </style>
 </head>
 <body>
+<a class="skip" href="#dossie">Ir para o conteúdo</a>
 
 <header class="top">
   <div class="wrap">
-    <div class="marca"><span class="ponto" aria-hidden="true"></span> Gênesis Rio Doce 2026 · Entrega 1</div>
-    <h1>Ecossistema de empreendedorismo e inovação da Microrregião Rio Doce</h1>
-    <p class="lead">Retrato territorial dos seis municípios — Aracruz, Ibiraçu, João Neiva, Linhares, Rio Bananal e Sooretama — a partir do <strong>Relatório 2 Preliminar</strong>. Selecione o recorte territorial e navegue pelas seções.</p>
-    <span class="selo">Diagnóstico documental preliminar · não é avaliação de impacto</span>
+    <p class="marca">Gênesis Rio Doce <span>Diagnóstico 2026 · Entrega 1</span></p>
+    <p class="topo-meta">Microrregião Rio Doce, Espírito Santo</p>
   </div>
 </header>
 
-<div class="controles">
+<section class="capa" aria-labelledby="titulo-estudo">
+  <div class="wrap capa-grid">
+    <div class="capa-texto">
+      <h1 id="titulo-estudo">Ecossistema de empreendedorismo e inovação da Microrregião Rio Doce</h1>
+      <p class="lead">Retrato territorial dos seis municípios a partir do Relatório 2 Preliminar, com dados oficiais, evidência documental e lacunas a verificar em campo.</p>
+      <p class="capa-acoes"><a class="btn" href="#dossie">Ler o diagnóstico</a></p>
+      <p class="selo">Diagnóstico documental preliminar. Não é avaliação de impacto.</p>
+    </div>
+    <figure class="indice-capa" id="indice-capa" aria-label="Municípios do recorte e população estimada em 2026">
+      <figcaption><span>Os seis municípios</span><span>População 2026</span></figcaption>
+      <ol>
+        <li><button type="button" class="indice-mun" data-regiao="aracruz" aria-pressed="false"><span class="mun">Aracruz</span><span class="pop">104.304</span></button></li>
+        <li><button type="button" class="indice-mun" data-regiao="ibiraçu" aria-pressed="false"><span class="mun">Ibiraçu</span><span class="pop">12.350</span></button></li>
+        <li><button type="button" class="indice-mun" data-regiao="joão neiva" aria-pressed="false"><span class="mun">João Neiva</span><span class="pop">14.203</span></button></li>
+        <li><button type="button" class="indice-mun" data-regiao="linhares" aria-pressed="false"><span class="mun">Linhares</span><span class="pop">185.621</span></button></li>
+        <li><button type="button" class="indice-mun" data-regiao="rio bananal" aria-pressed="false"><span class="mun">Rio Bananal</span><span class="pop">20.467</span></button></li>
+        <li><button type="button" class="indice-mun" data-regiao="sooretama" aria-pressed="false"><span class="mun">Sooretama</span><span class="pop">28.876</span></button></li>
+      </ol>
+      <p class="indice-total"><button type="button" data-regiao="microrregiao" aria-pressed="true"><span class="mun">Microrregião</span><span class="pop">365.821</span></button></p>
+    </figure>
+  </div>
+</section>
+
+<div class="controles" id="recorte">
   <div class="wrap">
     <div class="campo-regiao">
       <label for="regiao">Recorte territorial</label>
@@ -238,17 +327,17 @@
   </div>
 </div>
 
-<nav class="tabs-wrap" aria-label="Seções do diagnóstico">
-  <div class="wrap">
-    <div class="tabs" role="tablist" id="tabs-secoes" aria-label="Seções do diagnóstico"></div>
-    <div class="tabs secundarias" role="tablist" id="tabs-sub" aria-label="Subseções"></div>
-    <p class="tabs-hint" id="tabs-hint" aria-hidden="true"></p>
-  </div>
-</nav>
-
-<main>
-  <div class="wrap">
-    <section id="painel" role="tabpanel"></section>
+<main id="dossie">
+  <div class="wrap dossie">
+    <aside class="sumario" aria-label="Sumário do diagnóstico">
+      <h2 class="sumario-titulo">Sumário</h2>
+      <nav class="tabs-wrap" aria-label="Seções do diagnóstico">
+        <div class="tabs" role="tablist" id="tabs-secoes" aria-label="Seções do diagnóstico"></div>
+        <div class="tabs secundarias" role="tablist" id="tabs-sub" aria-label="Subseções"></div>
+      </nav>
+      <p class="tabs-hint" id="tabs-hint" aria-hidden="true"></p>
+    </aside>
+    <section id="painel" role="tabpanel" class="conteudo"></section>
   </div>
 </main>
 
@@ -256,8 +345,11 @@
 
 <footer class="rodape">
   <div class="wrap">
-    <p style="margin:0">Fonte: Relatório 2 Preliminar — Estudo de Diagnóstico Aplicado, Gênesis Rio Doce 2026 (Entrega 1).</p>
-    <p style="margin:0"><a href="../questionario/index.html">Questionários da pesquisa de campo</a></p>
+    <div>
+      <p class="rodape-marca">Gênesis Rio Doce 2026</p>
+      <p>Fonte: Relatório 2 Preliminar, Estudo de Diagnóstico Aplicado, Gênesis Rio Doce 2026 (Entrega 1).</p>
+    </div>
+    <p><a href="../questionario/index.html">Questionários da pesquisa de campo</a></p>
   </div>
 </footer>
 
@@ -645,23 +737,23 @@ RENDER.visao = (reg) => {
 
   <div class="duas-col">
     <div class="card">
-      <h2>Leitura diagnóstica</h2>
+      <h3>Leitura diagnóstica</h3>
       <p>${esc(m.leitura)}</p>
       ${micro ? `<div class="nota-metodologica"><strong>Ressalva:</strong> o relatório é um diagnóstico documental preliminar, não uma avaliação de impacto. “Não identificado na busca documental” não significa inexistência de iniciativas.</div>` : ""}
     </div>
     <div class="card">
-      <h2>Potencial em uma frase</h2>
+      <h3>Potencial em uma frase</h3>
       <p><strong>${esc(m.potencial.vetor)}</strong></p>
       <div class="chips">
         ${m.potencial.temas.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}
       </div>
-      <h3>Condição para converter em resultado</h3>
+      <h4>Condição para converter em resultado</h4>
       <p class="sub">${esc(m.potencial.condicao)}</p>
     </div>
   </div>
 
-  <div class="card legenda-evidencia" style="margin-top:1rem">
-    <h2>Como ler os selos de evidência</h2>
+  <div class="card legenda-evidencia">
+    <h3>Como ler os selos de evidência</h3>
     <div class="legenda-grid">
       <div class="item">${badge("confirmado")}<p>Estrutura ou dado documentado em fonte pública verificável.</p></div>
       <div class="item">${badge("parcial")}<p>Há indicação da iniciativa, mas falta detalhe ou confirmação documental.</p></div>
@@ -670,8 +762,8 @@ RENDER.visao = (reg) => {
     </div>
   </div>
 
-  <div class="card" style="margin-top:1rem">
-    <h2>Ação recomendada para o Gênesis</h2>
+  <div class="card">
+    <h3>Ação recomendada para o Gênesis</h3>
     <div class="acao">${esc(m.acao)}</div>
     ${m.status ? `<p class="fonte">Nível de evidência documental: ${badge(m.status)}</p>` : ""}
   </div>`;
@@ -803,17 +895,17 @@ RENDER.diagnostico = (reg) => {
   return `
   <div class="diagnostico-preliminar">
   <div class="card">
-    <h2>Diagnóstico preliminar — dados primários × dados secundários</h2>
+    <h3>Diagnóstico preliminar — dados primários × dados secundários</h3>
     <p>Esta aba cruza os <strong>dados primários dos questionários</strong> com as bases oficiais já exibidas no site — IBGE, PIB, CNPJ, RAIS e a lista documental de atores (dados secundários).</p>
     <div class="aviso-geral">
       <strong>Status:</strong> ${DIAGNOSTICO?.meta?.registros > 0 ? `Consolidação recebida em ${fmtDataDiag(DIAGNOSTICO.meta.importado_em)} — arquivo ${esc(DIAGNOSTICO.meta.arquivo||"—")}. Fonte: R/SPSS.` : DIAG_ERRO ? "Não foi possível carregar o consolidado. Verifique o arquivo <code>site/dados/diagnostico.json</code>." : "aguardando a consolidação estatística."}
-      <a href="ferramentas/importar-diagnostico.html" style="color:var(--accent);margin-left:.5rem;text-decoration:underline">Importar consolidado →</a>
+      <a class="link-importe" href="ferramentas/importar-diagnostico.html">Importar consolidado</a>
       A análise das respostas é feita externamente em <strong>R e SPSS</strong>; o site recebe o resultado agregado, com <em>n</em> e data de referência, e não calcula indicadores a partir das respostas brutas.
     </div>
     <p class="fonte">Instrumentos: A Institucional · B Empreendedores · C Participantes do Gênesis · D Entrevistas. <a href="../questionario/index.html">Abrir questionários</a></p>
   </div>
 
-  <div class="grid k4" style="margin-top:1rem">
+  <div class="grid k4">
     ${kpi("Base primária recebida", DIAGNOSTICO ? String(DIAGNOSTICO.meta.registros) : "—", "Consolidação em R/SPSS")}
     ${kpi("Municípios com coleta", `${new Set((DIAGNOSTICO?DIAGNOSTICO.registros:[]).filter(r=>r.municipio!=="Microrregião").map(r=>r.municipio)).size} de 6`, "Meta B: 10 por município", true)}
     ${kpi("Entrevistas realizadas", "—", "Não informado no consolidado")}
@@ -821,8 +913,8 @@ RENDER.diagnostico = (reg) => {
   </div>
 
   ${micro ? `
-  <div class="card" style="margin-top:1rem">
-    <h2>Cobertura da coleta por município</h2>
+  <div class="card">
+    <h3>Cobertura da coleta por município</h3>
     <div class="tabela-wrap" tabindex="0" role="region" aria-label="Cobertura da coleta primária por município">
       <table>
         <caption>Cobertura primária — ${qualquerRegistro ? "consolidado recebido" : "aguardando coleta"}</caption>
@@ -834,8 +926,8 @@ RENDER.diagnostico = (reg) => {
     </div>
     <p class="fonte">Metas do relatório: B com mínimo exploratório de 10 respostas por município (60 no total); D com 4 a 6 entrevistas por município (24 a 36). A institucional e C seguem cadastro/lista oficial.</p>
   </div>` : `
-  <div class="card" style="margin-top:1rem">
-    <h2>Cobertura da coleta — ${esc(m.nome)}</h2>
+  <div class="card">
+    <h3>Cobertura da coleta — ${esc(m.nome)}</h3>
     <div class="tabela-wrap">
       <table>
         <thead><tr><th scope="col">Instrumento</th><th scope="col">Meta</th><th scope="col">Respostas válidas</th><th scope="col">Situação</th></tr></thead>
@@ -850,8 +942,8 @@ RENDER.diagnostico = (reg) => {
     <p class="fonte">A amostra é intencional: não produz estimativas representativas da população empreendedora.</p>
   </div>`}
 
-  <div class="card" style="margin-top:1rem">
-    <h2>Matriz de cruzamento</h2>
+  <div class="card">
+    <h3>Matriz de cruzamento</h3>
     <p class="sub">O que será cruzado, com qual pergunta e qual base secundária.</p>
     <div class="tabela-wrap" tabindex="0" role="region" aria-label="Matriz de cruzamento entre dados primários e secundários">
       <table>
@@ -869,8 +961,8 @@ RENDER.diagnostico = (reg) => {
     </div>
   </div>
 
-  <div class="card" style="margin-top:1rem">
-    <h2>Indicadores do diagnóstico</h2>
+  <div class="card">
+    <h3>Indicadores do diagnóstico</h3>
     <p class="sub">Valores consolidados pelo professor em R/SPSS. Nenhum valor é estimado ou preenchido por suposição.</p>
     <div class="grid duplo">
       ${INDICADORES_DIAG.map(i => {
@@ -880,15 +972,15 @@ RENDER.diagnostico = (reg) => {
           <div class="rotulo">${esc(i.nome)}</div>
           <div class="valor">${tem ? fmtValorDiag(r) : "—"}</div>
           <div class="nota">${esc(i.def)}</div>
-          <div class="nota" style="margin-top:.35rem">${tem ? `<strong>n = ${r.n} · ref. ${fmtDataDiag(r.data_referencia)} · R/SPSS</strong>` : `<strong style="color:#92400e">sem consolidado para este recorte</strong>`}</div>
-          <div class="nota" style="margin-top:.35rem;color:#92400e"><strong>${esc(i.fonte)}</strong></div>
+          <div class="nota">${tem ? `<strong>n = ${r.n} · ref. ${fmtDataDiag(r.data_referencia)} · R/SPSS</strong>` : `<strong class="alerta">sem consolidado para este recorte</strong>`}</div>
+          <div class="nota" class="nota nota--alerta"><strong>${esc(i.fonte)}</strong></div>
         </div>`;
       }).join("")}
     </div>
   </div>
 
-  <div class="card" style="margin-top:1rem">
-    <h2>Regras de leitura</h2>
+  <div class="card">
+    <h3>Regras de leitura</h3>
     <ul class="lista">
       <li><strong>Amostra intencional:</strong> os questionários produzem diagnóstico exploratório, não estimativas representativas. Todo indicador deve vir com o <em>n</em> por município.</li>
       <li><strong>NS e NA não viram nota neutra:</strong> “não sei avaliar” e “não se aplica” são reportados separadamente.</li>
@@ -915,7 +1007,7 @@ RENDER.populacao = (reg) => {
   <div class="divisor"></div>` : ""}
 
   <div class="card">
-    <h2>Dados populacionais dos municípios</h2>
+    <h3>Dados populacionais dos municípios</h3>
     <p class="sub">Censo 2022 e Estimativa IBGE 2026.</p>
     ${tabelaComparativa(
       [ {rotulo:"Município"}, {rotulo:"Censo 2022",num:true}, {rotulo:"Estimativa 2026",num:true}, {rotulo:"Variação",num:true} ],
@@ -947,7 +1039,7 @@ RENDER.pib = (reg) => {
   <div class="divisor"></div>`}
 
   <div class="card">
-    <h2>PIB dos municípios — base 2023</h2>
+    <h3>PIB dos municípios — base 2023</h3>
     ${tabelaComparativa(
       [ {rotulo:"Município"}, {rotulo:"PIB 2023 (R$ mi)",num:true}, {rotulo:"Destaque disponível"} ],
       (mm) => [ `<strong>${esc(mm.nome)}</strong>`, fmtDec(mm.pib.valorMi), esc(mm.pib.destaque) ],
@@ -980,7 +1072,7 @@ RENDER.empresas = (reg) => {
   <div class="divisor"></div>`}
 
   <div class="card">
-    <h2>Aberturas e baixas de CNPJ</h2>
+    <h3>Aberturas e baixas de CNPJ</h3>
     ${tabelaComparativa(
       [ {rotulo:"Município"}, {rotulo:"Abertas 2025",num:true}, {rotulo:"Fechadas 2025",num:true}, {rotulo:"Saldo 2023–2025",num:true}, {rotulo:"Variação 2023–2025",num:true} ],
       (mm) => [ `<strong>${esc(mm.nome)}</strong>`, fmtInt(mm.cnpj.abertas), fmtInt(mm.cnpj.fechadas), "+"+fmtInt(mm.cnpj.saldo), mm.cnpj.variacao ],
@@ -1003,14 +1095,14 @@ RENDER.emprego = (reg) => {
     ${kpi("Fonte", "Painel secundário", "Sujeito a conferência na base oficial")}
   </div>
   <div class="divisor"></div>` : `
-  <div class="card" style="margin-bottom:1rem">
-    <h2>Total regional não consolidado</h2>
+  <div class="card">
+    <h3>Total regional não consolidado</h3>
     <p>${esc(m.rais.obs)}</p>
     <div class="nota-metodologica"><strong>Referência de conferência:</strong> o IJSN reportou 101.993 vínculos formais na Região Rio Doce em 2023, em sua regionalização estadual. A distribuição municipal e a compatibilidade do recorte devem ser verificadas antes de comparar com a série municipal.</div>
   </div>`}
 
   <div class="card">
-    <h2>Vínculos formais ativos por município</h2>
+    <h3>Vínculos formais ativos por município</h3>
     ${tabelaComparativa(
       [ {rotulo:"Município"}, {rotulo:"Vínculos em 31/12/2025",num:true}, {rotulo:"Observação metodológica"} ],
       (mm) => [ `<strong>${esc(mm.nome)}</strong>`, (mm.rais.vinculos==null?"—":fmtInt(mm.rais.vinculos)), esc(mm.rais.obs) ],
@@ -1039,7 +1131,7 @@ function barrasComparativas(titulo, campo, fmt, nota){
   const vals = ORDEM.map(k => ({ k:k, nome:DADOS[k].nome, v:valorIndicador(k,campo) }));
   const max = Math.max.apply(null, vals.map(x => x.v));
   return `<div class="card">
-    <h3 style="margin-top:0">${esc(titulo)}</h3>
+    <h4 style="margin-top:0">${esc(titulo)}</h4>
     <div class="barras">
       ${vals.map(x => `<div class="bar-row${x.k===estado.regiao?' sel':''}">
         <span class="nome">${esc(x.nome)}</span>
@@ -1056,24 +1148,24 @@ RENDER.perfil = (reg) => {
   const micro = ehMicro(reg);
   const nome = micro ? "a microrregião" : esc(m.nome);
   return `
-  ${!micro ? `<div class="card" style="margin-bottom:1rem">
-    <h2>Como ${nome} se posiciona entre os seis</h2>
-    <div class="chips" style="gap:.5rem">
+  ${!micro ? `<div class="card">
+    <h3>Como ${nome} se posiciona entre os seis</h3>
+    <div class="chips">
       <span class="posicao">População: ${posicao(reg,"populacao")}º de 6</span>
       <span class="posicao">PIB: ${posicao(reg,"pib")}º de 6</span>
       <span class="posicao">Aberturas de CNPJ: ${posicao(reg,"cnpj")}º de 6</span>
       <span class="posicao">Vínculos formais: ${posicao(reg,"rais")}º de 6</span>
     </div>
     <p class="fonte">Posição pelo valor absoluto do indicador — não é ranking de qualidade do ecossistema.</p>
-    <ul class="lista" style="margin-top:.6rem">
+    <ul class="lista">
       <li><strong>Participação populacional:</strong> ${m.perfil.partPop} do total dos seis municípios.</li>
       <li><strong>Participação no PIB:</strong> ${m.perfil.partPib} do PIB somado.</li>
       <li><strong>PIB por habitante indicativo:</strong> ${m.perfil.pibHab}.</li>
       <li><strong>Densidade de emprego formal:</strong> ${m.perfil.vinculos100} vínculos por 100 habitantes.</li>
       <li><strong>Dinamismo cadastral:</strong> ${m.perfil.aberturas1000} aberturas por mil habitantes e razão ${m.perfil.razao} abertura/baixa em 2025.</li>
     </ul>
-  </div>` : `<div class="card" style="margin-bottom:1rem">
-    <h2>Comparativo entre os seis municípios</h2>
+  </div>` : `<div class="card">
+    <h3>Comparativo entre os seis municípios</h3>
     <p class="sub">As barras destacam em âmbar o município selecionado no dropdown. Na visão da microrregião, nenhum é destacado.</p>
   </div>`}
 
@@ -1084,8 +1176,8 @@ RENDER.perfil = (reg) => {
     ${barrasComparativas("Vínculos formais em 31/12/2025", "rais", fmtInt, "RAIS 2025/MTE via painéis secundários. João Neiva e Linhares têm divergência entre painéis.")}
   </div>
 
-  <div class="card" style="margin-top:1rem">
-    <h2>Cruzamento de indicadores relativos</h2>
+  <div class="card">
+    <h3>Cruzamento de indicadores relativos</h3>
     <p class="sub">PIB 2023 e vínculos de 2025 em relação à população estimada de 2026 — razões indicativas, não taxas demográficas ou fiscais exatas.</p>
     ${tabelaComparativa(
       [ {rotulo:"Município"}, {rotulo:"Part. pop. 2026",num:true}, {rotulo:"Part. PIB 2023",num:true}, {rotulo:"PIB/hab.",num:true}, {rotulo:"Vínculos/100 hab.",num:true}, {rotulo:"Aberturas/1.000 hab.",num:true}, {rotulo:"Abert./baixa 2025",num:true} ],
@@ -1104,8 +1196,8 @@ RENDER.ecossistema = (reg) => {
   if (micro) {
     return `
     <div class="card">
-      <h2>Camadas do ecossistema — evidência documental inicial</h2>
-      <div class="tabela-wrap" style="margin-top:.6rem">
+      <h3>Camadas do ecossistema — evidência documental inicial</h3>
+      <div class="tabela-wrap">
         <table>
           <thead><tr><th scope="col">Camada</th><th scope="col">Evidência documental inicial</th><th scope="col">Pergunta a fechar em campo</th></tr></thead>
           <tbody>
@@ -1121,8 +1213,8 @@ RENDER.ecossistema = (reg) => {
       <p class="fonte">Quadro 1 — Evidências das camadas do ecossistema. Fonte: elaborado pelo autor.</p>
       <div class="aviso-geral"><strong>Assimetria:</strong> ambientes formalizados de incubação e governança concentram-se em Linhares e Aracruz; Ibiraçu, João Neiva e Sooretama têm portas de entrada municipais; Rio Bananal demanda verificação primária em campo.</div>
     </div>
-    <div class="card" style="margin-top:1rem">
-      <h2>Atores por município</h2>
+    <div class="card">
+      <h3>Atores por município</h3>
       <div class="grid k2">
         ${ORDEM.map(k => {
           const mm = DADOS[k];
@@ -1138,23 +1230,23 @@ RENDER.ecossistema = (reg) => {
   return `
   <div class="grid k2">
     <div class="card">
-      <h2>Atores e ambientes documentados</h2>
+      <h3>Atores e ambientes documentados</h3>
       ${m.atores.length
         ? m.atores.map(a=>`<div class="ator"><strong>${esc(a.nome)}</strong><span>${esc(a.desc)}</span></div>`).join("")
         : `<div class="nota-metodologica"><strong>Nenhum ator identificado nominalmente.</strong> A varredura documental do Relatório 2 não localizou informação pública suficiente para caracterizar a oferta local de incubação, Sala do Empreendedor, programa municipal contínuo ou instância de governança de inovação. Isso é lacuna de evidência, não conclusão de inexistência.</div>`}
       <p class="fonte">Somente organizações, programas e iniciativas citados nominalmente no Relatório 2. Nenhum ator foi incluído por pesquisa externa.</p>
     </div>
     <div class="card">
-      <h2>Setores econômicos</h2>
+      <h3>Setores econômicos</h3>
       <p>${esc(m.setores)}</p>
-      <h3>Leitura preliminar</h3>
+      <h4>Leitura preliminar</h4>
       <p class="sub">${esc(m.leitura)}</p>
-      <h3>Lacuna a fechar</h3>
+      <h4>Lacuna a fechar</h4>
       <p class="sub">${esc(m.lacuna)}</p>
     </div>
   </div>
-  <div class="card" style="margin-top:1rem">
-    <h2>Ação recomendada</h2>
+  <div class="card">
+    <h3>Ação recomendada</h3>
     <div class="acao">${esc(m.acao)}</div>
   </div>`;
 };
@@ -1164,18 +1256,18 @@ RENDER.potencial = (reg) => {
   const micro = ehMicro(reg);
   return `
   <div class="card">
-    <h2>Vetor principal de potencial</h2>
+    <h3>Vetor principal de potencial</h3>
     <p>${esc(m.potencial.vetor)}</p>
-    <h3>Frentes e temas com maior aderência</h3>
+    <h4>Frentes e temas com maior aderência</h4>
     <div class="chips">${m.potencial.temas.map(t=>`<span class="chip verde">${esc(t)}</span>`).join("")}</div>
-    <h3>Condição para converter em resultado</h3>
+    <h4>Condição para converter em resultado</h4>
     <p class="sub">${esc(m.potencial.condicao)}</p>
     <p class="fonte">Base: Quadro 4 — Potencial do ecossistema na microrregião e em cada município (leitura preliminar).</p>
   </div>
 
-  <div class="card" style="margin-top:1rem">
-    <h2>Eixos de oportunidade a investigar</h2>
-    <div class="tabela-wrap" style="margin-top:.5rem">
+  <div class="card">
+    <h3>Eixos de oportunidade a investigar</h3>
+    <div class="tabela-wrap">
       <table>
         <thead><tr><th scope="col">Eixo</th><th scope="col">Desafios de inovação a testar</th><th scope="col">Municípios a mobilizar</th></tr></thead>
         <tbody>
@@ -1197,25 +1289,25 @@ RENDER.desafios = (reg) => {
   const micro = ehMicro(reg);
   return `
   <div class="card">
-    <h2>${micro ? "Desafios e lacunas da microrregião" : "Desafios e lacunas — "+esc(m.nome)}</h2>
+    <h3>${micro ? "Desafios e lacunas da microrregião" : "Desafios e lacunas — "+esc(m.nome)}</h3>
     <ul class="lista">
       ${m.desafios.map(x=>`<li>${esc(x)}</li>`).join("")}
     </ul>
   </div>
-  ${!micro ? `<div class="card" style="margin-top:1rem">
-    <h2>Lacuna crítica a fechar</h2>
+  ${!micro ? `<div class="card">
+    <h3>Lacuna crítica a fechar</h3>
     <p>${esc(m.lacuna)}</p>
-    <h3>Ação recomendada</h3>
+    <h4>Ação recomendada</h4>
     <div class="acao">${esc(m.acao)}</div>
   </div>` : `
-  <div class="card" style="margin-top:1rem">
-    <h2>Prioridade operacional</h2>
+  <div class="card">
+    <h3>Prioridade operacional</h3>
     <div class="acao">${esc(m.acao)}</div>
     <div class="nota-metodologica"><strong>Regra de leitura:</strong> nenhuma lacuna documental deve ser interpretada como ausência de iniciativas. Aberturas de CNPJ não são medida de inovação nem efeito causal do Gênesis.</div>
   </div>
-  <div class="card" style="margin-top:1rem">
-    <h2>Linha de base — indicadores mínimos</h2>
-    <div class="tabela-wrap" style="margin-top:.5rem">
+  <div class="card">
+    <h3>Linha de base — indicadores mínimos</h3>
+    <div class="tabela-wrap">
       <table>
         <thead><tr><th scope="col">Dimensão</th><th scope="col">Indicador / definição mínima</th><th scope="col">Fonte e regra de contagem</th></tr></thead>
         <tbody>
@@ -1238,9 +1330,9 @@ RENDER.fontes = (reg) => {
   const m = d(reg);
   return `
   <div class="card">
-    <h2>Fontes consultadas</h2>
-    ${!ehMicro(reg) ? `<h3>${esc(m.nome)}</h3><ul class="lista">${m.fontes.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>` : ""}
-    <h3>Base comum</h3>
+    <h3>Fontes consultadas</h3>
+    ${!ehMicro(reg) ? `<h4>${esc(m.nome)}</h4><ul class="lista">${m.fontes.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+    <h4>Base comum</h4>
     <ul class="lista">
       <li>FAPES. Edital nº 11/2026 — Programa Gênesis. 2ª alteração, 6 nov. 2026.</li>
       <li>IBGE. Estimativas da população residente (referência 1º jul. 2026; publicação no DOU em 28 ago. 2026).</li>
@@ -1250,13 +1342,13 @@ RENDER.fontes = (reg) => {
       <li>IJSN. Características do Emprego Formal no Espírito Santo — RAIS 2025.</li>
       <li>Sebrae. Observatório Setorial Territorial Brasil.</li>
     </ul>
-    <h3>Documento-base</h3>
+    <h4>Documento-base</h4>
     <p>Relatório 2 Preliminar — Estudo de Diagnóstico Aplicado, Gênesis Rio Doce 2026 (Entrega 1), Linhares–ES, 2026.</p>
     <div class="nota-metodologica"><strong>Limites:</strong> diagnóstico documental preliminar, não avaliação de impacto. “Não identificado na busca documental” não significa inexistência. Dados de 2025 e saldo 2023–2025 são extração preliminar sujeita a conferência.</div>
   </div>
 
-  <div class="card" style="margin-top:1rem">
-    <h2>Siglas e abreviações</h2>
+  <div class="card">
+    <h3>Siglas e abreviações</h3>
     <p class="sub">Glossário dos termos usados nas tabelas, fontes e notas.</p>
     <dl class="glossario">
       <dt>Agifes</dt><dd>Agência de Inovação do Instituto Federal do Espírito Santo (Ifes).</dd>
@@ -1354,15 +1446,15 @@ function renderPainel(){
   painel.setAttribute("aria-labelledby", "tab-" + aba.id);
   painel.innerHTML = `
     <header class="painel-cab">
-      <p class="breadcrumb">${esc(sec.rotulo)} › ${esc(aba.rotulo)}</p>
-      <h2 class="painel-titulo" tabindex="-1">${esc(m.nome)}</h2>
+      <p class="breadcrumb">${esc(m.nome)}</p>
+      <h2 class="painel-titulo" tabindex="-1">${esc(sec.rotulo)} › ${esc(aba.rotulo)}</h2>
     </header>` + html;
 
   const hint = document.getElementById("tabs-hint");
   if (hint){
     const iSec = SECOES.findIndex(s => s.id === estado.secao) + 1;
     const iAba = sec.abas.findIndex(a => a.id === aba.id) + 1;
-    hint.textContent = `Seção ${iSec} de ${SECOES.length} · ${sec.rotulo}` + (sec.abas.length > 1 ? ` · ${iAba} de ${sec.abas.length}` : "");
+    hint.innerHTML = `Seção ${iSec} de ${SECOES.length}: ${esc(sec.rotulo)}` + (sec.abas.length > 1 ? `<br>${iAba} de ${sec.abas.length} nesta seção` : "");
   }
 }
 
@@ -1372,12 +1464,24 @@ function renderResumo(){
   if (sel && sel.value !== estado.regiao) sel.value = estado.regiao;
   const micro = ehMicro(estado.regiao);
   document.getElementById("resumo-topo").innerHTML = `
-    <div><span style="color:#8fa6ba">População 2026</span><strong>${fmtInt(m.populacao.estimativa2026)}</strong></div>
-    <div><span style="color:#8fa6ba">PIB 2023</span><strong>${m.pib.texto}</strong></div>
-    <div><span style="color:#8fa6ba">Aberturas CNPJ 2025</span><strong>${fmtInt(m.cnpj.abertas)}</strong></div>
-    ${!micro ? `<div><span style="color:#8fa6ba">Abert./baixa</span><strong>${fmtDec(m.cnpj.razao,2)}</strong></div>` : ""}
+    <div><span>População 2026</span><strong>${fmtInt(m.populacao.estimativa2026)}</strong></div>
+    <div><span>PIB 2023</span><strong>${m.pib.texto}</strong></div>
+    <div><span>Aberturas de CNPJ 2025</span><strong>${fmtInt(m.cnpj.abertas)}</strong></div>
+    ${!micro ? `<div><span>Abertura por baixa</span><strong>${fmtDec(m.cnpj.razao,2)}</strong></div>` : ""}
   `;
+  document.querySelectorAll("[data-regiao]").forEach((b) => {
+    const on = b.dataset.regiao === estado.regiao;
+    b.classList.toggle("is-sel", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
 }
+
+document.getElementById("indice-capa").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-regiao]");
+  if (!b) return;
+  estado.regiao = b.dataset.regiao;
+  sincronizarHash(); renderResumo(); renderPainel(); focarPainel();
+});
 
 document.getElementById("regiao").addEventListener("change", e => {
   estado.regiao = e.target.value;
@@ -1393,9 +1497,9 @@ function montarRelatorio(){
   let html = `<div class="wrap">
     <header class="rel-capa">
       <p class="marca-rel">Gênesis Rio Doce 2026 · Entrega 1</p>
-      <h1>${esc(m.nome)} — diagnóstico preliminar</h1>
+      <h1>${esc(m.nome)}: diagnóstico preliminar</h1>
       <p>${esc(m.leitura)}</p>
-      <p class="fonte">Gerado em ${esc(data)} · Relatório completo do recorte selecionado.</p>
+      <p class="fonte">Gerado em ${esc(data)}. Relatório completo do recorte selecionado.</p>
     </header>`;
   SECOES.forEach(s => {
     s.abas.forEach(a => {
