@@ -74,6 +74,7 @@ Regras comuns em `.opencode/AGENT_CONTRACT.md`; cada agente só atua na sua áre
 | 2026-12-04 | Mantidos os 8 agentes; o `orquestrador` vira porta-voz do dono e única entrada | Dono disse o que quer; ele orienta o melhor agente | Dono + Produto |
 | 2026-12-04 | Especialistas passam a `subagent` e herdam o modelo da sessão (sem `model` fixo) | Troca de modelo global e uma só porta de entrada | Dono + Produto |
 | 2026-12-04 | `juridico` só edita o próprio doc e o contexto; mudanças em outras áreas são explicadas ao dono sem jargão | Dono quer clareza e controle do que muda | Dono + Produto |
+| 2026-12-07 | Identidade visual do site de dados alinhada à do site oficial (https://www.genesisriodoce.com.br/): azul #006de0, azul-escuro #082b61, turquesa #00d4d7, fonte Inter, cartões claros, logo oficial em SVG local | Padronizar a marca entre site oficial e diagnóstico | Dono + Frontend |
 
 ## Stack
 - **Backend:** _a definir (sugestão do Agente 4: Python + FastAPI)_
