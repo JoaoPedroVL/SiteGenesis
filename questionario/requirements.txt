@@ -1,2 +1,2 @@
-# Sem dependencias externas: o backend usa apenas a biblioteca padrao do Python 3 (stdlib).
-# Render e Railway instalam o Python automaticamente; nada a instalar via pip.
+# Nenhuma dependência externa necessária
+# O servidor usa apenas Python stdlib
