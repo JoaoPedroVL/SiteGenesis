@@ -7,6 +7,8 @@ __pycache__/
 # Dados de coleta (não versionar respostas de teste/respondentes)
 questionario/respostas.jsonl
 genesis-rio-doce-2026-respostas.csv
+questionario/respostas.db
+genesis-rio-doce-2026-respostas (1).csv
 
 # Travas do LibreOffice
 .~lock.*
