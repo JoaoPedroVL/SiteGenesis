@@ -9,13 +9,16 @@
   *{box-sizing:border-box}
   body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:1rem}
   main{max-width:900px;margin:0 auto}
-  .header{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+  .header{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;flex-wrap:wrap}
   .logo{font-weight:800;color:var(--accent);font-size:1.1rem}
   .tag{color:var(--muted);font-size:.8rem}
+  .voltar{margin-left:auto;font-size:.82rem;font-weight:600}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);border:0;white-space:nowrap}
   h1{font-size:1.3rem;margin:.15rem 0 .2rem;letter-spacing:-.01em}
   p.sub{color:var(--muted);font-size:.88rem;margin:0 0 1rem;line-height:1.5}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.2rem;margin-bottom:1rem}
-  .card h3{margin:0 0 .6rem;font-size:.95rem;color:var(--accent)}
+  .card h2,.card h3{margin:0 0 .6rem;font-size:.95rem;color:var(--accent);letter-spacing:0}
+  p.sub{text-wrap:pretty}.nota{text-wrap:pretty}.drop p{text-wrap:balance}
   .drop{border:2px dashed var(--line);border-radius:10px;padding:2.5rem 1rem;text-align:center;background:#fafbfc;cursor:pointer;transition:border-color .15s}
   .drop.ativo{border-color:var(--accent);background:#eef7fa}
   .drop input[type="file"]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);border:0}
@@ -29,7 +32,7 @@
   .btn.secundario{background:#fff;border:1px solid var(--line);color:var(--ink)}
   .btn.links{background:none;border:none;color:var(--accent);padding:0}
   .btn-group{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
-  .tabela-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin-top:.75rem;max-height:340px}
+  .tabela-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin-top:.75rem;max-height:340px;padding:.35rem}
   table{width:100%;border-collapse:collapse;font-size:.85rem}
   th,td{padding:.5rem .6rem;text-align:left;border-bottom:1px solid var(--line)}
   th{background:#f8fafc;color:var(--muted);font-weight:700;position:sticky;top:0;z-index:1}
@@ -64,28 +67,30 @@
   <div class="header">
     <div class="logo">SiteGenesis</div>
     <div class="tag">Gênesis Rio Doce 2026 · ferramenta de importação</div>
+    <a class="voltar" href="../index.html">← Voltar ao diagnóstico</a>
   </div>
 
   <h1>Importar consolidado do diagnóstico</h1>
   <p class="sub">Faça upload do arquivo que o professor enviou após a análise em <strong>R ou SPSS</strong>. A ferramenta lê o arquivo, valida e gera o JSON que o site publica. <strong>Nada sai do seu navegador.</strong></p>
 
   <div class="card">
-    <h3>Passo 1 — Enviar o arquivo</h3>
+    <h2>Passo 1 — Enviar o arquivo</h2>
     <div class="drop" id="drop" role="button" tabindex="0" aria-label="Solte ou selecione o arquivo CSV ou Excel">
       <p style="margin:0 0 .4rem"><strong>Arraste o CSV ou Excel aqui</strong> · ou clique para selecionar</p>
       <p style="margin:0;color:var(--muted);font-size:.85rem">Aceito: .csv · .xlsx · .xls · primeira aba da planilha</p>
-      <input type="file" id="arquivo" accept=".csv,.xlsx,.xls" aria-hidden="true">
+      <input type="file" id="arquivo" accept=".csv,.xlsx,.xls" aria-hidden="true" tabindex="-1">
     </div>
-    <div class="nota" style="margin-top:.5rem">O professor deve enviar um arquivo com as colunas: <code>municipio</code>, <code>indicador</code>, <code>valor</code>, <code>n</code>, <code>data_referencia</code>, <code>fonte_primaria</code> (e opcionalmente <code>unidade</code>).</p>
+    <p class="nota">O arquivo deve ter as colunas <code>municipio</code>, <code>indicador</code>, <code>valor</code>, <code>n</code>, <code>data_referencia</code>, <code>fonte_primaria</code> (e opcionalmente <code>unidade</code>).</p>
   </div>
 
-  <div class="card" id="resumo-card" class="oculto">
-    <h3>Passo 2 — Conferir o resultado</h3>
+  <div class="card oculto" id="resumo-card">
+    <h2>Passo 2 — Conferir o resultado</h2>
     <div class="resumo" id="resumo"></div>
     <div class="alertas" id="alertas"></div>
-    <div class="tabela-wrap" id="tabela-wrap" class="oculto">
+    <div class="tabela-wrap oculto" id="tabela-wrap">
       <table id="tabela">
-        <thead><tr><th style="width:55px">Linha</th><th>Município</th><th>Indicador</th><th>Valor</th><th>N</th><th>Data</th><th>Status</th></tr></thead>
+        <caption class="sr-only">Prévia das linhas lidas do arquivo</caption>
+        <thead><tr><th scope="col" style="width:55px">Linha</th><th scope="col">Município</th><th scope="col">Indicador</th><th scope="col">Valor</th><th scope="col">N</th><th scope="col">Data</th><th scope="col">Status</th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
     </div>
@@ -98,7 +103,7 @@
   </div>
 
   <div class="card">
-    <h3>Passo 3 — Publicar no site</h3>
+    <h2>Passo 3 — Publicar no site</h2>
     <ol style="margin:.3rem 0 .4rem 1.2rem;color:var(--muted);font-size:.88rem;line-height:1.7">
       <li>Baixe o <code>diagnostico.json</code>.</li>
       <li>Substitua o arquivo <code>site/dados/diagnostico.json</code> no repositório pelo JSON baixado.</li>
@@ -114,9 +119,9 @@
 <script>
 const esc = (t)=>String(t===""?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const normaliza = (s)=>String(s||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-const MUNICIPIOS = ["aracruz","ibiraçu","joão neiva","linhares","rio bananal","sooretama","microrregiao"];
 const MUN_CANON = {"aracruz":"Aracruz","ibiraçu":"Ibiraçu","joão neiva":"João Neiva","linhares":"Linhares","rio bananal":"Rio Bananal","sooretama":"Sooretama","microrregiao":"Microrregião"};
-const INDICADORES = ["encaminhamento efetivo","atores invisíveis","cobertura de serviços","empreendedor sem porta de entrada","avanço no gênesis","convergência de lacunas"];
+const INDICADORES = ["Encaminhamento efetivo","Atores invisíveis","Cobertura de serviços","Empreendedor sem porta de entrada","Avanço no Gênesis","Convergência de lacunas"];
+const INDICADORES_CONTAGEM = ["Atores invisíveis"];
 
 const $ = (id)=>document.getElementById(id);
 const drop = $("drop"); const input = $("arquivo");
@@ -128,29 +133,48 @@ drop.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preven
 drop.addEventListener("drop", e=>{ const f = e.dataTransfer.files[0]; if(f) processar(f); });
 
 let linhas = [];
+let arquivoAtual = null;
 
+/* CSV → matriz (cabeçalho + linhas), igual ao formato lido do Excel. */
 const parseCSV = (texto)=>{
-  const primeira = texto.split("\n").find(l=>l.trim());
+  const primeira = texto.split(/\r?\n/).find(l=>l.trim());
   let sep = ",";
   if(primeira && primeira.includes(";") && !primeira.includes(",")) sep = ";";
-  const linhasCSV = texto.split(/\r\n|\n|\r/).filter(l=>l.trim().length>0);
-  const cabecalho = linhasCSV[0].split(sep).map(c=>c.trim().replace(/^"|"$/g,""));
-  const registros = [];
-  for(let i=1;i<linhasCSV.length;i++){
-    const campos = [];
-    let atual = "", entreAspas = false;
-    for(let k=0;k<linhasCSV[i].length;k++){
-      const c = linhasCSV[i][k];
-      if(c==='"'){ entreAspas = !entreAspas; continue; }
-      if(c===sep && !entreAspas){ campos.push(atual); atual=""; continue; }
-      atual += c;
+  const rows = [];
+  let linha = [], campo = "", entreAspas = false;
+  for(let i=0;i<texto.length;i++){
+    const c = texto[i];
+    if(entreAspas){
+      if(c === '"'){
+        if(texto[i+1] === '"'){ campo += '"'; i++; }
+        else entreAspas = false;
+      } else campo += c;
     }
-    campos.push(atual);
-    const obj = {};
-    for(let j=0;j<cabecalho.length;j++) obj[cabecalho[j]] = (campos[j]||"").trim();
-    registros.push(obj);
+    else if(c === '"') entreAspas = true;
+    else if(c === sep){ linha.push(campo); campo = ""; }
+    else if(c === "\n" || c === "\r"){
+      if(c === "\r" && texto[i+1] === "\n") i++;
+      linha.push(campo); campo = ""; rows.push(linha); linha = [];
+    }
+    else campo += c;
   }
-  return registros;
+  if(campo !== "" || linha.length){ linha.push(campo); rows.push(linha); }
+  return rows.filter(r => r.some(v => String(v).trim() !== ""));
+};
+
+/* Excel: carrega a biblioteca SheetJS sob demanda; se falhar, pede CSV. */
+let xlsxPromise = null;
+const carregarXLSX = ()=>{
+  if(typeof XLSX !== "undefined") return Promise.resolve();
+  if(xlsxPromise) return xlsxPromise;
+  xlsxPromise = new Promise((resolve,reject)=>{
+    const s = document.createElement("script");
+    s.src = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+    s.onload = ()=> resolve();
+    s.onerror = ()=>{ xlsxPromise = null; reject(new Error("Biblioteca de Excel indisponível.")); };
+    document.head.appendChild(s);
+  });
+  return xlsxPromise;
 };
 
 const lerExcel = (buffer)=> new Promise((resolve,reject)=>{
@@ -172,6 +196,7 @@ const lerExcel = (buffer)=> new Promise((resolve,reject)=>{
 const normalizaCabecalho = (c)=>normaliza(c);
 
 const processar = async (arquivo)=>{
+  arquivoAtual = arquivo.name || null;
   $("status").textContent = "Lendo arquivo…";
   $("resumo-card").classList.add("oculto");
   $("botoes").classList.add("oculto");
@@ -186,29 +211,30 @@ const processar = async (arquivo)=>{
       const texto = await arquivo.text();
       registros = parseCSV(texto);
     } else if(arquivo.name.toLowerCase().endsWith(".xlsx")||arquivo.name.toLowerCase().endsWith(".xls")){
-      if(typeof XLSX === "undefined"){
-        $("status").innerHTML = '<span style="color:#dc2626">Para arquivos Excel, salve como CSV e tente novamente.</span>';
+      try{ await carregarXLSX(); }
+      catch(e){
+        $("status").innerHTML = '<span style="color:#dc2626">Não foi possível carregar o leitor de Excel. Salve a planilha como CSV e envie novamente.</span>';
         return;
       }
       const buffer = await arquivo.arrayBuffer();
       registros = await lerExcel(buffer);
     } else {
-      $("status").textContent = "Tipo de arquivo não suportado.";
+      $("status").textContent = "Tipo de arquivo não suportado. Envie .csv, .xlsx ou .xls.";
       return;
     }
-    if(!registros || registros.length < 2){ $("status").textContent = "O arquivo está vazio ou não tem cabeçalho + dados."; return; }
+    if(!registros || registros.length < 2){ $("status").textContent = "O arquivo está vazio ou não tem cabeçalho e ao menos uma linha de dados."; return; }
 
     const cabecalho = registros[0];
     const mapa = {};
     Object.keys(cabecalho).forEach(k=>{ mapa[normalizaCabecalho(cabecalho[k])] = k; });
     const necessario = ["municipio","indicador","valor","n","data_referencia","fonte_primaria"];
-    const faltando = necessario.filter(c=>!mapa[c]);
+    const faltando = necessario.filter(c=>!(c in mapa));
     if(faltando.length){
       $("status").innerHTML = '<span style="color:#dc2626">Colunas obrigatórias faltando: '+faltando.join(", ")+".</span>";
       return;
     }
 
-    const ler = (r, col)=> String(r[mapa[col]]||"").trim();
+    const ler = (r, col)=> r[mapa[col]] == null ? "" : String(r[mapa[col]]).trim();
 
     for(let i=1;i<registros.length;i++){
       const r = registros[i];
@@ -227,7 +253,7 @@ const processar = async (arquivo)=>{
       if(!mun) erros.push("município não reconhecido");
 
       const indKey = normaliza(indicadorRaw);
-      const ind = INDICADORES.includes(indKey) ? INDICADORES[indKey] : null;
+      const ind = INDICADORES.find(i => normaliza(i) === indKey) || null;
       if(!ind) erros.push("indicador não reconhecido");
 
       let valorNum = null;
@@ -256,10 +282,15 @@ const processar = async (arquivo)=>{
 
       if(!fonteRaw) avisos.push("fonte primária não informada");
 
-      const unidade = unidadeRaw.toLowerCase() === "n" ? "n" : "%";
+      const unidadeInformada = unidadeRaw.toLowerCase();
+      let unidade = unidadeInformada === "n" ? "n" : "%";
+      if(unidadeInformada && unidadeInformada !== "%" && unidadeInformada !== "n"){
+        avisos.push("unidade diferente de % ou n; assumido " + unidade);
+      }
+      if(!unidadeInformada && ind && INDICADORES_CONTAGEM.includes(ind)) unidade = "n";
       if(valorNum !== null && unidade === "%" && (valorNum < 0 || valorNum > 100)) avisos.push("percentual fora de 0–100");
 
-      linhas.push({linha, municipioRaw, indicadorRaw, valorRaw, nRaw, dataRaw, fonteRaw, unidadeRaw, mun, ind, valorNum, n, erros, avisos, valido: erros.length===0});
+      linhas.push({linha, municipioRaw, indicadorRaw, valorRaw, nRaw, dataRaw, fonteRaw, unidadeRaw, unidade, mun, ind, valorNum, n, erros, avisos, valido: erros.length===0});
     }
 
     const dupes = {};
@@ -329,12 +360,12 @@ const gerarJSON = ()=>{
   });
   const datas = registros.map(r=>r.data_referencia).filter(Boolean);
   const dataRef = datas.length? [...datas].sort().pop() : null;
-  const municipios = [...new Set(registros.filter(r=>r.mun !== "Microrregião").map(r=>r.mun))].length;
+  const municipios = [...new Set(registros.filter(r=>r.municipio !== "Microrregião").map(r=>r.municipio))].length;
   const indicadores = [...new Set(registros.map(r=>r.indicador))].length;
   const obj = {
     meta: {
       fonte: "Consolidação R/SPSS",
-      arquivo: input.files[0]?.name || null,
+      arquivo: arquivoAtual,
       importado_em: new Date().toISOString(),
       registros: registros.length,
       municipios: municipios,

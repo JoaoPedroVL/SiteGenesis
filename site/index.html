@@ -36,7 +36,7 @@
   .marca{display:flex;align-items:center;gap:.7rem;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:#a5d8e6;font-weight:700}
   .marca .ponto{width:9px;height:9px;border-radius:50%;background:#22d3ee;box-shadow:0 0 0 4px rgba(34,211,238,.18)}
   header.top h1{margin:.5rem 0 .35rem;font-size:clamp(1.55rem,4vw,2.4rem);line-height:1.15;letter-spacing:-.02em}
-  header.top p.lead{margin:0;max-width:760px;color:#d7e6ee;font-size:clamp(.95rem,2.2vw,1.05rem)}
+  header.top p.lead{margin:0;max-width:70ch;color:#d7e6ee;font-size:clamp(.95rem,2.2vw,1.05rem);text-wrap:pretty}
   .selo{display:inline-flex;align-items:center;gap:.45rem;margin-top:1.1rem;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.45);color:#fde68a;padding:.35rem .8rem;border-radius:999px;font-size:.78rem;font-weight:600}
   .selo::before{content:"";width:7px;height:7px;border-radius:50%;background:#fbbf24}
 
@@ -73,6 +73,10 @@
   .card h3:first-child{margin-top:0}
   .card p{margin:.45rem 0}
   .card .sub{color:var(--muted);font-size:.86rem}
+  .glossario{display:grid;grid-template-columns:max-content 1fr;gap:.55rem 1.1rem;margin:.7rem 0 0;font-size:.9rem}
+  .glossario dt{font-weight:800;color:var(--accent-2)}
+  .glossario dd{margin:0;color:var(--ink)}
+  @media (max-width:560px){ .glossario{grid-template-columns:1fr;gap:.15rem} .glossario dd{margin:0 0 .65rem} }
 
   .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.05rem 1.15rem;position:relative;overflow:hidden}
   .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
@@ -135,6 +139,9 @@
   .badge-status.parcial{background:#fffbeb;color:#b45309}
   .badge-status.lacuna{background:#fef2f2;color:#b91c1c}
   .badge-status.pendente{background:#f1f5f9;color:#475569}
+  .legenda-evidencia .legenda-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem 1.4rem;margin-top:.5rem}
+  .legenda-evidencia .item{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem}
+  .legenda-evidencia p{margin:0;font-size:.85rem;color:var(--muted);line-height:1.45}
 
   footer.rodape{background:#0b1324;color:#8fa6ba;padding:1.8rem 0;font-size:.82rem}
   footer.rodape .wrap{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center}
@@ -207,7 +214,7 @@
   <div class="wrap">
     <div class="marca"><span class="ponto" aria-hidden="true"></span> Gênesis Rio Doce 2026 · Entrega 1</div>
     <h1>Ecossistema de empreendedorismo e inovação da Microrregião Rio Doce</h1>
-    <p class="lead">Retrato territorial dos seis municípios — Aracruz, Ibiraçu, João Neiva, Linhares, Rio Bananal e Sooretama — a partir do <strong>Relatório 2 Preliminar</strong>. Selecione a região e navegue pelas abas.</p>
+    <p class="lead">Retrato territorial dos seis municípios — Aracruz, Ibiraçu, João Neiva, Linhares, Rio Bananal e Sooretama — a partir do <strong>Relatório 2 Preliminar</strong>. Selecione o recorte territorial e navegue pelas seções.</p>
     <span class="selo">Diagnóstico documental preliminar · não é avaliação de impacto</span>
   </div>
 </header>
@@ -215,7 +222,7 @@
 <div class="controles">
   <div class="wrap">
     <div class="campo-regiao">
-      <label for="regiao">Região</label>
+      <label for="regiao">Recorte territorial</label>
       <select id="regiao">
         <option value="microrregiao">Microrregião Rio Doce (conjunto)</option>
         <option value="aracruz">Aracruz</option>
@@ -608,7 +615,7 @@ function tabelaComparativa(colunas, extrair, rodape, legenda){
     const vals = extrair(m, null, k);
     return `<tr${sel?' class="sel"':''}>` + colunas.map((c,i) => {
       const v = Array.isArray(vals) ? vals[i] : vals;
-      return `<td${c.num?' class="num"':''}${i===0?' scope="row"':''}>${v}${sel&&i===0?' <span class="sr-only">(região selecionada)</span>':''}</td>`;
+      return `<td${c.num?' class="num"':''}${i===0?' scope="row"':''}>${v}${sel&&i===0?' <span class="sr-only">(recorte selecionado)</span>':''}</td>`;
     }).join("") + "</tr>";
   }).join("");
   return `<div class="tabela-wrap" tabindex="0" role="region" aria-label="${esc(legenda||"Tabela comparativa")} — deslize horizontalmente se necessário"><table>
@@ -650,6 +657,16 @@ RENDER.visao = (reg) => {
       </div>
       <h3>Condição para converter em resultado</h3>
       <p class="sub">${esc(m.potencial.condicao)}</p>
+    </div>
+  </div>
+
+  <div class="card legenda-evidencia" style="margin-top:1rem">
+    <h2>Como ler os selos de evidência</h2>
+    <div class="legenda-grid">
+      <div class="item">${badge("confirmado")}<p>Estrutura ou dado documentado em fonte pública verificável.</p></div>
+      <div class="item">${badge("parcial")}<p>Há indicação da iniciativa, mas falta detalhe ou confirmação documental.</p></div>
+      <div class="item">${badge("lacuna")}<p>A busca documental não encontrou registro — o que não prova inexistência.</p></div>
+      <div class="item">${badge("pendente")}<p>Dado primário ainda não consolidado; coleta em andamento.</p></div>
     </div>
   </div>
 
@@ -744,11 +761,21 @@ async function carregarDiagnostico(){
     if(!j || !Array.isArray(j.registros)){ DIAGNOSTICO = null; DIAG_ERRO = true; return; }
     DIAGNOSTICO = j;
     DIAG_ERRO = false;
-    if(estado.aba === "diagnostico") renderPainel();
   }catch(e){ DIAGNOSTICO = null; DIAG_ERRO = true; }
+  if(estado.aba === "diagnostico") renderPainel();
 }
 
 const chaveRegiao = (reg)=> ehMicro(reg) ? "Microrregião" : (DADOS[reg] ? DADOS[reg].nome : null);
+
+const registrosDiag = ()=> (DIAGNOSTICO && Array.isArray(DIAGNOSTICO.registros)) ? DIAGNOSTICO.registros : [];
+const temConsolidado = (nome)=> registrosDiag().some(r => r.municipio === nome);
+/* A consolidação não traz contagem por instrumento; a presença do instrumento
+   é lida de fonte_primaria ("Instrumento A - n=12", "Instrumentos A/D"). */
+const temInstrumento = (nome, letra)=>{
+  const alvo = new RegExp(`(^|[^A-Za-z])${letra}([^A-Za-z]|$)`, "i");
+  return registrosDiag().some(r => r.municipio === nome && alvo.test(String(r.fonte_primaria || "")));
+};
+const situacao = (ok)=> badge(ok ? "confirmado" : "pendente");
 
 const registroDiag = (reg, indicador)=>{
   if(!DIAGNOSTICO) return null;
@@ -764,7 +791,7 @@ const fmtValorDiag = (r)=>{
 
 const fmtDataDiag = (iso)=>{
   if(!iso) return "—";
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso));
   if(!m) return iso;
   return m[3]+"/"+m[2]+"/"+m[1];
 };
@@ -772,8 +799,7 @@ const fmtDataDiag = (iso)=>{
 RENDER.diagnostico = (reg) => {
   const m = d(reg);
   const micro = ehMicro(reg);
-  const total = statusPrimario();
-  const municipiosComColeta = 0;
+  const qualquerRegistro = registrosDiag().length > 0;
   return `
   <div class="diagnostico-preliminar">
   <div class="card">
@@ -799,10 +825,10 @@ RENDER.diagnostico = (reg) => {
     <h2>Cobertura da coleta por município</h2>
     <div class="tabela-wrap" tabindex="0" role="region" aria-label="Cobertura da coleta primária por município">
       <table>
-        <caption>Cobertura primária — aguardando coleta</caption>
+        <caption>Cobertura primária — ${qualquerRegistro ? "consolidado recebido" : "aguardando coleta"}</caption>
         <thead><tr><th scope="col">Município</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">D</th><th scope="col">Situação</th></tr></thead>
         <tbody>
-          ${ORDEM.map(k => `<tr><td><strong>${esc(DADOS[k].nome)}</strong></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>${DIAGNOSTICO?.registros?.some(r => r.municipio === d.nome && r.valor !== null) ? badge("confirmado") : badge("pendente")}</td></tr>`).join("")}
+          ${ORDEM.map(k => `<tr><td><strong>${esc(DADOS[k].nome)}</strong></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>${situacao(temConsolidado(DADOS[k].nome))}</td></tr>`).join("")}
         </tbody>
       </table>
     </div>
@@ -814,10 +840,10 @@ RENDER.diagnostico = (reg) => {
       <table>
         <thead><tr><th scope="col">Instrumento</th><th scope="col">Meta</th><th scope="col">Respostas válidas</th><th scope="col">Situação</th></tr></thead>
         <tbody>
-          <tr><td><strong>A — Institucional</strong></td><td>Censo das instituições do município</td><td class="num">—</td><td>${DIAGNOSTICO?.registros?.some(r => r.municipio === d.nome && r.valor !== null) ? badge("confirmado") : badge("pendente")}</td></tr>
-          <tr><td><strong>B — Empreendedores</strong></td><td>Mínimo 10 respostas</td><td class="num">—</td><td>${DIAGNOSTICO?.registros?.some(r => r.municipio === d.nome && r.valor !== null) ? badge("confirmado") : badge("pendente")}</td></tr>
-          <tr><td><strong>C — Participantes do Gênesis</strong></td><td>Lista oficial de inscritos</td><td class="num">—</td><td>${DIAGNOSTICO?.registros?.some(r => r.municipio === d.nome && r.valor !== null) ? badge("confirmado") : badge("pendente")}</td></tr>
-          <tr><td><strong>D — Entrevistas</strong></td><td>4 a 6 entrevistas</td><td class="num">—</td><td>${DIAGNOSTICO?.registros?.some(r => r.municipio === d.nome && r.valor !== null) ? badge("confirmado") : badge("pendente")}</td></tr>
+          <tr><td><strong>A — Institucional</strong></td><td>Censo das instituições do município</td><td class="num">—</td><td>${situacao(temInstrumento(m.nome, "A"))}</td></tr>
+          <tr><td><strong>B — Empreendedores</strong></td><td>Mínimo 10 respostas</td><td class="num">—</td><td>${situacao(temInstrumento(m.nome, "B"))}</td></tr>
+          <tr><td><strong>C — Participantes do Gênesis</strong></td><td>Lista oficial de inscritos</td><td class="num">—</td><td>${situacao(temInstrumento(m.nome, "C"))}</td></tr>
+          <tr><td><strong>D — Entrevistas</strong></td><td>4 a 6 entrevistas</td><td class="num">—</td><td>${situacao(temInstrumento(m.nome, "D"))}</td></tr>
         </tbody>
       </table>
     </div>
@@ -1227,6 +1253,28 @@ RENDER.fontes = (reg) => {
     <h3>Documento-base</h3>
     <p>Relatório 2 Preliminar — Estudo de Diagnóstico Aplicado, Gênesis Rio Doce 2026 (Entrega 1), Linhares–ES, 2026.</p>
     <div class="nota-metodologica"><strong>Limites:</strong> diagnóstico documental preliminar, não avaliação de impacto. “Não identificado na busca documental” não significa inexistência. Dados de 2025 e saldo 2023–2025 são extração preliminar sujeita a conferência.</div>
+  </div>
+
+  <div class="card" style="margin-top:1rem">
+    <h2>Siglas e abreviações</h2>
+    <p class="sub">Glossário dos termos usados nas tabelas, fontes e notas.</p>
+    <dl class="glossario">
+      <dt>Agifes</dt><dd>Agência de Inovação do Instituto Federal do Espírito Santo (Ifes).</dd>
+      <dt>Caged</dt><dd>Cadastro Geral de Empregados e Desempregados, do Ministério do Trabalho e Emprego. O Novo Caged registra movimentações mensais de emprego formal.</dd>
+      <dt>CNPJ</dt><dd>Cadastro Nacional da Pessoa Jurídica.</dd>
+      <dt>CNAE</dt><dd>Classificação Nacional de Atividades Econômicas, usada para agrupar empresas por setor.</dd>
+      <dt>FAPES</dt><dd>Fundação de Amparo à Pesquisa e Inovação do Espírito Santo.</dd>
+      <dt>IBGE</dt><dd>Instituto Brasileiro de Geografia e Estatística.</dd>
+      <dt>Ifes</dt><dd>Instituto Federal de Educação, Ciência e Tecnologia do Espírito Santo.</dd>
+      <dt>IJSN</dt><dd>Instituto Jones dos Santos Neves, instituto estadual de pesquisas do Espírito Santo.</dd>
+      <dt>MEMP</dt><dd>Ministério do Empreendedorismo, da Microempresa e da Empresa de Pequeno Porte, responsável pelo Mapa de Empresas.</dd>
+      <dt>MTE</dt><dd>Ministério do Trabalho e Emprego.</dd>
+      <dt>NanoIris</dt><dd>Painel “Dados no Mapa”, usado para tabular aberturas, fechamentos e saldo de empresas do Mapa de Empresas por município.</dd>
+      <dt>PIB</dt><dd>Produto Interno Bruto, soma dos bens e serviços finais produzidos no território em um período.</dd>
+      <dt>RAIS</dt><dd>Relação Anual de Informações Sociais, base do MTE sobre o estoque de vínculos formais.</dd>
+      <dt>Sebrae</dt><dd>Serviço Brasileiro de Apoio às Micro e Pequenas Empresas.</dd>
+      <dt>SIDRA</dt><dd>Sistema IBGE de Recuperação Automática, usado para consultar tabelas oficiais.</dd>
+    </dl>
   </div>`;
 };
 
